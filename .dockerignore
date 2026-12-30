@@ -1,0 +1,44 @@
+# ── Git & IDE ──
+.git
+.gitignore
+.vscode/
+.idea/
+.codegraph/
+
+# ── Python caches ──
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+
+# ── Frontend & Rust backend (not needed in Python image) ──
+frontend-next/
+backend-rs/
+
+# ── Logs ──
+*.log
+
+# ── Build artifacts ──
+dist/
+build/
+
+# ── Secrets & credentials (inject via env vars instead) ──
+.env
+*.json
+!package.json
+!package-lock.json
+
+# ── Docker ──
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# ── Docs & misc ──
+docs/
+*.md
+*.png
+supabase/
+pytest-cache-files-*/

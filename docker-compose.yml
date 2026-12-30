@@ -1,0 +1,97 @@
+###############################################################################
+#  IELTSApp – Docker Compose (Rust Core Gateway + Python Worker + Frontend)
+#
+#  Strangler Fig Architecture (Phase 0+):
+#    - frontend   (:3000) -> Next.js UI
+#    - backend    (:8000) -> Rust Core API & Strangler Gateway (Axum)
+#    - backend-py (:8001) -> Python FastAPI / NLP & Media Worker
+#
+#  Usage:
+#    docker compose up --build        # build & start all
+#    docker compose up -d             # detached (background)
+#    docker compose logs -f           # follow all logs
+#    docker compose down              # stop & remove containers
+#
+#  Individual services:
+#    docker compose up --build backend
+#    docker compose up --build backend-py
+#    docker compose up --build frontend
+###############################################################################
+
+services:
+  # ── Python Worker / Legacy Backend (FastAPI on internal :8001) ───────
+  backend-py:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ielts-backend-py
+    command: uvicorn backend.src.app.main:app --host 0.0.0.0 --port 8001 --workers 2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8001"
+    env_file:
+      - .env
+    volumes:
+      - ./ai-chatbot-test-464809-0a31e88cd9c8.json:/app/ai-chatbot-test-464809-0a31e88cd9c8.json
+    environment:
+      - APP_ENV=production
+      - BACKEND_CORS_ORIGINS=["http://localhost:3000","http://127.0.0.1:3000"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  # ── Rust Core API & Strangler Gateway (Axum on :8000) ────────────────
+  backend:
+    build:
+      context: ./backend-rs
+      dockerfile: Dockerfile
+    container_name: ielts-backend-rs
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - APP_ENV=production
+      - RUST_BIND_HOST=0.0.0.0
+      - RUST_BIND_PORT=8000
+      - PYTHON_WORKER_URL=http://backend-py:8001
+      - BACKEND_CORS_ORIGINS=["http://localhost:3000","http://127.0.0.1:3000"]
+    depends_on:
+      backend-py:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+  # ── Frontend (Next.js) ───────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend-next
+      dockerfile: Dockerfile
+      args:
+        # NEXT_PUBLIC_* vars are baked at build time
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api
+        NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+    container_name: ielts-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3

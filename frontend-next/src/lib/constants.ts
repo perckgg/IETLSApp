@@ -1,0 +1,18 @@
+export const IELTS_TOPICS = [
+  "Environment",
+  "Education",
+  "Health",
+  "Technology",
+  "Work & Business",
+  "Economy",
+  "Society & Culture",
+  "Science",
+  "Travel & Transport",
+  "Crime & Law",
+  "Media & Advertising",
+  "Urbanisation",
+  "Globalisation",
+  "History & Archaeology",
+  "Animals & Conservation",
+  "Other",
+];

@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 33% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 172 62% 22%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 144 29% 90%;
+    --secondary-foreground: 172 62% 18%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 220 9% 40%;
+    --accent: 222 80% 96%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 160 12% 78%;
+    --input: 160 12% 78%;
+    --ring: 172 62% 22%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 215 24% 10%;
+    --foreground: 210 25% 94%;
+    --card: 215 22% 13%;
+    --card-foreground: 210 25% 94%;
+    --popover: 215 22% 13%;
+    --popover-foreground: 210 25% 94%;
+    --primary: 168 62% 45%;
+    --primary-foreground: 215 28% 10%;
+    --secondary: 170 22% 20%;
+    --secondary-foreground: 168 62% 80%;
+    --muted: 215 20% 18%;
+    --muted-foreground: 215 14% 66%;
+    --accent: 215 22% 20%;
+    --accent-foreground: 210 25% 94%;
+    --destructive: 0 68% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 18% 24%;
+    --input: 215 18% 24%;
+    --ring: 168 62% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+@layer components {
+  .reader-paper {
+    position: relative;
+    overflow: hidden;
+    background-color: #f5f5f0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(37, 48, 45, 0.038) 0 1px, transparent 1.2px),
+      radial-gradient(circle at 80% 60%, rgba(37, 48, 45, 0.03) 0 1px, transparent 1.4px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.4), rgba(72, 86, 80, 0.035), rgba(255, 255, 255, 0.3));
+    background-size: 18px 18px, 24px 24px, 100% 100%;
+  }
+
+  .reader-paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(37, 48, 45, 0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37, 48, 45, 0.02) 1px, transparent 1px);
+    background-size: 100% 34px, 34px 100%;
+    mix-blend-mode: multiply;
+    opacity: 0.42;
+  }
+
+  .reader-paper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 80px rgba(39, 51, 47, 0.07);
+  }
+
+  .dark .reader-paper {
+    background-color: #161d24;
+    background-image: none;
+  }
+
+  .dark .reader-paper::before {
+    opacity: 0.08;
+    mix-blend-mode: normal;
+  }
+
+  .dark .reader-paper::after {
+    box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.28);
+  }
+}
