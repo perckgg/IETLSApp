@@ -57,8 +57,10 @@ class DayOutcome(StrEnum):
 
 @dataclass(frozen=True)
 class QuestPlan:
-    """What today's quest must contain. The step builder turns it into steps."""
+    """What the quest of `local_date` must contain. The step builder turns it into steps."""
 
+    local_date: date
+    tz: str
     slot: Slot
     pack_id: str | None  # empty for comeback and review-only days
     cycle_pos: int | None
@@ -293,7 +295,7 @@ def _create(
     build_steps: StepBuilder,
     creator: Creator,
 ) -> DailyAssignment:
-    plan = _plan(session, learner.user_id, _to_core(state))
+    plan = _plan(session, learner, day, _to_core(state))
     steps = build_steps(session, learner.user_id, plan)
     if not steps:
         raise ValueError(f"no steps for a {plan.slot} quest (D-12)")
@@ -320,14 +322,15 @@ def _create(
     return quest
 
 
-def _plan(session: Session, user_id: UUID, state: core.State) -> QuestPlan:
+def _plan(session: Session, learner: _Learner, day: date, state: core.State) -> QuestPlan:
+    user_id = learner.user_id
     packs = _approved_packs(session)
     has_cards = bool(session.scalar(select(exists().where(WordCard.user_id == user_id))))
     slot = core.choose_slot(state, len(packs), has_cards)
     if slot in (Slot.COMEBACK, Slot.REVIEW):
-        return QuestPlan(slot, pack_id=None, cycle_pos=None, skill=None)
+        return QuestPlan(day, learner.tz, slot, pack_id=None, cycle_pos=None, skill=None)
     skill = core.pick_extra(_skill_results(session, user_id)) if slot is Slot.EXTRA else None
-    return QuestPlan(slot, packs[state.pack_index], state.cycle_pos, skill)
+    return QuestPlan(day, learner.tz, slot, packs[state.pack_index], state.cycle_pos, skill)
 
 
 def _approved_packs(session: Session) -> list[str]:

@@ -21,6 +21,12 @@ def closing_time(day: date, tz: str) -> datetime:
     return _moment(day + timedelta(days=1), GRACE_END, tz)
 
 
+def end_of_day(day: date, tz: str) -> datetime:
+    """Local midnight after `day`. A card due before this moment is due on that day, whatever
+    the hour (D-17)."""
+    return _moment(day + timedelta(days=1), time(0), tz)
+
+
 def may_assign_on_schedule(now: datetime, send_time: time, tz: str) -> bool:
     """Whether the scheduler may hand out today's quest now: on time, or at most 3 hours late.
 
