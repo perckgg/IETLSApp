@@ -372,7 +372,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 - [x] **T-05.** Khung repo mới, PostgreSQL, schema, migration bằng Alembic, event log, ledger, CI chạy test trên PostgreSQL thật. Theo D-18 và D-19. Xong khi CI dựng được database trống từ migration. Xong ngày 1/1/2027: CI trên GitHub đạt ngay lần chạy đầu. (FR-19, NFR-02, NFR-08, NFR-09)
 - [x] **T-06.** Chọn nhiệm vụ, hoàn thành, chốt ngày, Lá chắn, Tái đồng bộ. (FR-02, FR-04, FR-12, FR-13, NFR-01, NFR-02)
 - [x] **T-07.** FSRS, hạn ôn theo ngày (D-17) và giới hạn 3 từ. (FR-03, FR-14)
-- [ ] **T-08.** Chấm Listening có dung sai (D-06), Kiểm tra, ôn từ 4 lựa chọn (D-05). (FR-06)
+- [ ] **T-08.** Chấm Listening có dung sai (D-06), Kiểm tra, ôn từ 4 lựa chọn (D-05). Ngày 1/1/2027: xong ôn từ và Kiểm tra; nghe chép chờ T-03, vì có thể đổi sang điền khuyết (D-14). (FR-06)
 - [ ] **T-09.** Lệnh kiểm tra và duyệt gói. (FR-05, FR-18)
 
 ### Pha 2. App
@@ -443,6 +443,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 * Gỡ code app cũ khỏi nhánh chính (T-20).
 * Chủ dự án duyệt D-02 đến D-16. Thêm D-17 đến D-23 vào các task liên quan; lời nhắc lần hai xét việc chưa nộp bước nào (US-07); nói rõ câu trả lời gõ cũng gửi tới Gemini (US-08); thêm Q-08.
 * Chủ dự án duyệt nốt mục 1 (gồm điều kiện giữ streak và gợi ý khi nói) và D-18 đến D-23; cho làm T-05 song song Pha 0. T-05, T-06 và T-07 đã xong; T-13 ghi rõ gồm cả vòng lặp của `scheduler`. T-11 thêm FR-14, để màn hình và API cũng được kiểm tra là không lộ tổng số từ quá hạn.
+* T-08 làm trước phần ôn từ và Kiểm tra; phần nghe chép chờ kết quả T-03.
 * Ngưỡng ở mục 9 không đổi.
 
 **Bản 2 (Jan 1, 2027)**

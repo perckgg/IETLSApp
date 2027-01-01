@@ -289,6 +289,7 @@ Mục đích là biết AI chép lời và xét ý đúng tới đâu với **gi
 * Kết quả cộng vào điểm kỹ năng theo D-15, để chọn bài bổ sung.
 * Chấm hoàn toàn bằng code, không gọi LLM. Kết quả đúng hay sai không ảnh hưởng streak (FR-07).
 * Mọi ví dụ dùng gói ở mục 3. Dữ liệu gửi và nhận ở [04, mục 2.2](04_api_contract_ux_flows.md).
+* Code ở `backend/src/quest/grading.py`. Đã có ôn từ (8.1) và Kiểm tra (8.3); nghe chép (8.2) chờ T-03.
 
 ### 8.1. Ôn từ
 
@@ -424,3 +425,4 @@ Từ bấm "Đã biết" vẫn tính là đã giới thiệu, nên các màn Spe
 * Theo tài liệu 05: thêm phương án điền khuyết nếu ngày Listening quá 10 phút (mục 8.2).
 * Hai ngôn ngữ (D-16): `schema_version` lên 4, thêm bản `_en` cho nghĩa, tên màn, vai, gợi ý và lời giải thích; thêm V-16.
 * Chủ dự án duyệt D-05, D-06, D-07, D-11 và D-14. Ghi rõ cách khai báo bài bổ sung (D-23, V-17) và nơi đặt gói. `schema_version` vẫn là 4, vì chưa có gói nào được soạn.
+* T-08 (một phần): ôn từ và câu Kiểm tra đã có code. Khi tạo lựa chọn, code cũng tự bỏ từ trùng nghĩa với đáp án, như V-09.
