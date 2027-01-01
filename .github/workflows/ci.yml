@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: quest
+          POSTGRES_PASSWORD: quest
+          POSTGRES_DB: quest
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U quest -d quest"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      # Chỉ là database tạm của lần chạy này.
+      DATABASE_URL: postgresql+psycopg://quest:quest@127.0.0.1:5432/quest
+      TEST_DATABASE_URL: postgresql+psycopg://quest:quest@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Types
+        run: uv run mypy
+      - name: Build an empty database from the migrations
+        run: uv run alembic upgrade head && uv run alembic check
+      - name: Test
+        run: uv run pytest
