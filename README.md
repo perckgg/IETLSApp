@@ -2,7 +2,7 @@
 
 Web app luyện IELTS mỗi ngày 5–10 phút, có phần Speaking ghi âm được AI góp ý. Giao diện mặc định tiếng Anh, có chế độ tiếng Việt.
 
-**Trạng thái:** mới có khung backend (database, migration, test). Chưa có màn hình nào để dùng.
+**Trạng thái:** mới có khung backend và lõi nhiệm vụ hằng ngày (chọn bài, streak, Lá chắn). Chưa có màn hình nào để dùng.
 
 ## Tài liệu
 

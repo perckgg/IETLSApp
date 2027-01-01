@@ -17,6 +17,7 @@ from quest.store import claim_first_reminder, get_or_create_assignment, lock_lea
 WORKERS = 8
 DAY = date(2027, 1, 4)
 NOW = datetime(2027, 1, 4, 13, 0, tzinfo=UTC)
+CLOSES_AT = NOW + timedelta(hours=5)
 
 type Sessions = sessionmaker[Session]
 type NewLearner = Callable[[], UUID]
@@ -37,7 +38,13 @@ def in_parallel[T](work: Callable[[int], T]) -> list[T]:
 def make_assignment(sessions: Sessions, user_id: UUID) -> UUID:
     with sessions.begin() as session:
         assignment, _ = get_or_create_assignment(
-            session, user_id=user_id, local_date=DAY, slot=Slot.LISTENING, pack_id=None, steps=[]
+            session,
+            user_id=user_id,
+            local_date=DAY,
+            slot=Slot.LISTENING,
+            pack_id=None,
+            steps=[],
+            closes_at=CLOSES_AT,
         )
         return assignment.id
 
@@ -58,6 +65,7 @@ def test_parallel_requests_get_one_and_the_same_quest(
                     slot=Slot.LISTENING,
                     pack_id=None,
                     steps=[{"from_worker": number}],
+                    closes_at=CLOSES_AT,
                 )
                 return assignment.id, assignment.steps_json, created
 

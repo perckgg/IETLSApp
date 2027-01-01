@@ -37,6 +37,7 @@ def get_or_create_assignment(
     slot: Slot,
     pack_id: str | None,
     steps: Json,
+    closes_at: datetime,
 ) -> tuple[DailyAssignment, bool]:
     """Return the stored quest of that day, and whether this call created it (FR-02).
 
@@ -45,7 +46,12 @@ def get_or_create_assignment(
     created = session.execute(
         insert(DailyAssignment)
         .values(
-            user_id=user_id, local_date=local_date, slot=slot, pack_id=pack_id, steps_json=steps
+            user_id=user_id,
+            local_date=local_date,
+            slot=slot,
+            pack_id=pack_id,
+            steps_json=steps,
+            closes_at=closes_at,
         )
         .on_conflict_do_nothing(index_elements=["user_id", "local_date"])
         .returning(DailyAssignment.id)
