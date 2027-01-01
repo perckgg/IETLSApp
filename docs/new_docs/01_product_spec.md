@@ -369,7 +369,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 ### Pha 1. Lõi nghiệp vụ
 
 - [x] **T-20.** Gắn tag `legacy-reading-coach` cho bản cũ, đẩy tag lên remote, rồi xóa code app cũ (Rust gateway, FastAPI, Next.js, schema Supabase) khỏi nhánh chính. Chỉ xóa code; dữ liệu cũ chờ Q-07. Xong khi lấy lại được bản cũ từ tag.
-- [ ] **T-05.** Khung repo mới, PostgreSQL, schema, migration bằng Alembic, event log, ledger, CI chạy test trên PostgreSQL thật. Theo D-18 và D-19. Xong khi CI dựng được database trống từ migration. Ngày 1/1/2027: đã viết và chạy đạt trên máy dev, chờ CI chạy lần đầu trên GitHub. (FR-19, NFR-02, NFR-08, NFR-09)
+- [x] **T-05.** Khung repo mới, PostgreSQL, schema, migration bằng Alembic, event log, ledger, CI chạy test trên PostgreSQL thật. Theo D-18 và D-19. Xong khi CI dựng được database trống từ migration. Xong ngày 1/1/2027: CI trên GitHub đạt ngay lần chạy đầu. (FR-19, NFR-02, NFR-08, NFR-09)
 - [ ] **T-06.** Chọn nhiệm vụ, hoàn thành, chốt ngày, Lá chắn, Tái đồng bộ. (FR-02, FR-04, FR-12, FR-13, NFR-01, NFR-02)
 - [ ] **T-07.** FSRS, hạn ôn theo ngày (D-17) và giới hạn 3 từ. (FR-03, FR-14)
 - [ ] **T-08.** Chấm Listening có dung sai (D-06), Kiểm tra, ôn từ 4 lựa chọn (D-05). (FR-06)
@@ -442,7 +442,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 * App mặc định tiếng Anh, có chế độ tiếng Việt (D-16): thêm mục 5.5, FR-22, NFR-12.
 * Gỡ code app cũ khỏi nhánh chính (T-20).
 * Chủ dự án duyệt D-02 đến D-16. Thêm D-17 đến D-23 vào các task liên quan; lời nhắc lần hai xét việc chưa nộp bước nào (US-07); nói rõ câu trả lời gõ cũng gửi tới Gemini (US-08); thêm Q-08.
-* Chủ dự án duyệt nốt mục 1 (gồm điều kiện giữ streak và gợi ý khi nói) và D-18 đến D-23; cho làm T-05 song song Pha 0.
+* Chủ dự án duyệt nốt mục 1 (gồm điều kiện giữ streak và gợi ý khi nói) và D-18 đến D-23; cho làm T-05 song song Pha 0. T-05 đã xong.
 * Ngưỡng ở mục 9 không đổi.
 
 **Bản 2 (Jan 1, 2027)**
