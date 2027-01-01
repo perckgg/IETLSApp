@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 "Nhiệm vụ Hệ thống": a mobile-first web app for a 5–10 minute daily IELTS habit, with vocabulary review, listening dictation and recorded Speaking turns graded by Gemini.
 
-Only part of the backend exists so far (`backend/`, T-05 to T-07 and part of T-08): schema, migrations, event log, AI ledger, health endpoint, the daily quest rules, the word review schedule, and grading of word reviews and check questions. Dictation grading waits for T-03. There is no scheduler process, no quest endpoint and no `web/` yet. The previous app (IELTS Reading Coach) was removed from `main`; its last version is at the tag `legacy-reading-coach`. The files directly in `docs/` (outside `docs/new_docs/`) describe that old app: do not follow them.
+Only part of the backend exists so far (`backend/`, T-05 to T-07 and part of T-08): schema, migrations, event log, AI ledger, health endpoint, the daily quest rules, the word review schedule, and grading of word reviews and check questions. Dictation grading waits for T-03. There is no scheduler process, no quest endpoint and no `web/` yet. `packs/urban-heat-01/` is a draft of pack 1, not reviewed or approved; its audio comes from `packs/make_audio.py` (Kokoro, D-11). The previous app (IELTS Reading Coach) was removed from `main`; its last version is at the tag `legacy-reading-coach`. The files directly in `docs/` (outside `docs/new_docs/`) describe that old app: do not follow them.
 
 ## Docs
 

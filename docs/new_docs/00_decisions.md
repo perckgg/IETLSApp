@@ -18,7 +18,7 @@ File này ghi những quyết định ảnh hưởng tới nhiều tài liệu. 
 | D-08 | Xóa dữ liệu trong 24 giờ; backup hết hạn sau 7 ngày | Đã chốt | 01, 02 |
 | D-09 | Production: một VPS CloudFly chạy Docker Compose, gồm cả PostgreSQL; backup lên Cloudflare R2 | Đã chốt | 01, 02, Triển khai |
 | D-10 | Thử kín, rồi Beta 20–30 người, rồi mới mở đăng ký công khai | Đã chốt | 01 |
-| D-11 | Không dùng `edge-tts` cho audio bài nghe khi chưa kiểm tra điều khoản | Đã chốt | 03 |
+| D-11 | Audio bài nghe tạo bằng Kokoro; bản trả phí (v1) dùng giọng Gemini; không dùng `edge-tts` | Đã chốt | 01, 03 |
 | D-12 | Không bao giờ giao nhiệm vụ rỗng | Đã chốt | 01, 02, 04 |
 | D-13 | Hệ thống giao bài trễ thì người học không bị tính lỡ | Đã chốt | 02 |
 | D-14 | Nghe chép: nghe cả bài, rồi nghe lại từng câu để chép | Đã chốt | 03, 04 |
@@ -159,7 +159,11 @@ Lý do: chất lượng chấm Speaking với giọng người Việt chưa đư
 
 ## D-11. Audio bài nghe
 
-`edge-tts` có trong code cũ nhưng chưa rõ có cho lưu và phát lại thương mại không. Chỉ dùng khi đã đọc điều khoản; nếu không thì chọn nhà cung cấp TTS cho phép rõ ràng.
+* **v0 và bản miễn phí:** dùng [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Model và giọng theo Apache 2.0, chạy trên máy của người soạn nên không tốn phí theo lượt. Có giọng Anh và Mỹ, không có giọng Úc.
+* **Nhiều giọng:** mỗi bài nghe trong gói dùng một giọng khác nhau. Giọng chọn lúc soạn gói, app không cần tính năng chọn giọng.
+* **Chỉ tạo file sẵn:** Kokoro chạy lúc soạn gói, không đóng vào image. Nhờ vậy `espeak-ng` (GPL 3.0), thư viện mà Kokoro cần, không đi kèm app.
+* **Bản trả phí (v1):** dùng giọng Gemini, đa dạng hơn: nhiều độ tuổi, có giọng Úc. Việc còn phải làm rõ trước khi xây nằm ở Q-09 của [01, mục 12](01_product_spec.md).
+* **Không dùng `edge-tts`:** chưa tìm thấy điều khoản nào của Microsoft cho phép phát lại thương mại.
 
 ## D-12. Không giao nhiệm vụ rỗng
 
@@ -225,7 +229,9 @@ Câu Kiểm tra không có audio không cộng vào đâu. Lượt AI không ch�
 | --- | --- |
 | `backend/` | Một gói Python gồm lõi nghiệp vụ, `api`, `scheduler` và CLI `packs`; migration Alembic; test |
 | `web/` | Next.js. File dịch ở `web/messages/` |
-| `packs/<pack_id>/` | `pack.json` và audio của gói đó |
+| `packs/<pack_id>/` | `pack.json`, audio của gói đó, và `audio.json` ghi lời đọc cùng giọng đã dùng |
+| `packs/make_audio.py` | Tạo audio từ `audio.json` bằng Kokoro, chạy trên máy người soạn (D-11) |
+| `packs/make_trial.py`, `packs/trial/` | Dựng trang làm thử gói trước khi duyệt (03, mục 6). Không thuộc app |
 | `deploy/` | File compose, `Caddyfile`, script backup |
 
 ## D-19. "Bắt đầu" và event
@@ -274,3 +280,4 @@ Câu Kiểm tra không có audio không cộng vào đâu. Lượt AI không ch�
 * **Jan 1, 2027:** thêm D-16 (app mặc định tiếng Anh, có chế độ tiếng Việt). Ôn từ gửi `option_id` thay cho chuỗi (D-05).
 * **Jan 1, 2027:** chủ dự án duyệt D-02 đến D-16 như đề xuất. Thêm D-17 đến D-23 để vá các chỗ tài liệu chưa nói rõ; D-17 và phần công cụ của D-18 đã chốt, còn lại là Đề xuất.
 * **Jan 1, 2027:** chủ dự án duyệt nốt D-18 đến D-23. Không còn mục D nào là Đề xuất.
+* **Jan 1, 2027:** chủ dự án chốt Kokoro cho audio bài nghe, bản trả phí dùng giọng Gemini (D-11). Thêm `audio.json`, `packs/make_audio.py` và trang làm thử vào khung repo (D-18).

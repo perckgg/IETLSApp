@@ -181,6 +181,7 @@ Chưa có bằng chứng người dùng sẽ trả tiền khi đã có chatbot m
 | Speaking ngoài nhiệm vụ hằng ngày | 3 màn/tuần | Mở toàn bộ, trần 20 lượt/ngày |
 | Writing AI | 1 lượt góp ý/tuần | Sửa câu, góp ý lập luận và cấu trúc |
 | Lá chắn Bảo hộ | 2/tuần | 2/tuần |
+| Giọng đọc bài nghe (D-11) | Kokoro: giọng Anh, Mỹ | Gemini: thêm nhiều độ tuổi và giọng Úc |
 
 * **Hệ quả chi phí:** mỗi người dùng Free tốn khoảng $0,11/tháng tiền AI (cách tính ở [02, mục 6](02_system_architecture.md)). Khoản này phải nằm trong ngân sách, không chỉ biến phí Pro.
 * **Cách kiểm chứng:** đếm số người **thật sự thanh toán** ở một mức giá cụ thể. Lượt bấm xem trang giá chỉ là tín hiệu phụ.
@@ -363,7 +364,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 - [ ] **T-01.** Duyệt các mục còn Đề xuất ở mục 1 và ở [00](00_decisions.md), cùng câu hỏi mở ở mục 12. Ngày 1/1/2027 đã duyệt toàn bộ mục 1 và D-02 đến D-23. Còn lại: câu hỏi mở ở mục 12.
 - [ ] **T-19.** Tạo VPS CloudFly, mua tên miền, dựng staging có HTTPS ở tên miền phụ (D-09). Tạo server Discord, ứng dụng Discord, bot, và khai báo redirect OAuth cho staging (D-03). Làm trước T-02, vì trình duyệt trên điện thoại chỉ cho ghi âm ở trang HTTPS. Xong khi một trang thử mở được bằng HTTPS trên iPhone và Android thật.
 - [ ] **T-02.** Thử kỹ thuật S-01 đến S-04 (02, mục 8) trên staging. Xong khi có số đo độ trễ thật, và trên cả iPhone lẫn Android đã thử đủ ba bước: mở link từ app Discord, đăng nhập, ghi âm. (NFR-03, NFR-06)
-- [ ] **T-03.** Soạn gói chủ đề 1 và tự làm hết 7 nhiệm vụ bằng tay. Bấm giờ trên điện thoại, với ít nhất một người chưa biết đáp án. Xong khi không nhiệm vụ nào quá 10 phút; ngày Listening vượt thì đổi sang điền khuyết (D-14). Cần có câu trả lời cho Q-08 để làm audio. (FR-03, FR-05)
+- [ ] **T-03.** Soạn gói chủ đề 1 và tự làm hết 7 nhiệm vụ bằng tay. Bấm giờ trên điện thoại, với ít nhất một người chưa biết đáp án. Xong khi không nhiệm vụ nào quá 10 phút; ngày Listening vượt thì đổi sang điền khuyết (D-14). Ngày 1/1/2027: đã có bản nháp ở `packs/urban-heat-01/`, kèm audio; còn chờ duyệt theo 03, mục 6 và bấm giờ. (FR-03, FR-05)
 - [ ] **T-04.** Thu và gắn nhãn bộ mẫu Speaking, chạy cổng G0. (FR-08)
 
 ### Pha 1. Lõi nghiệp vụ
@@ -421,7 +422,9 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 - [ ] **Q-05.** Mức giá Pro để kiểm chứng ở v1.
 - [ ] **Q-06.** Dùng tên miền nào? VPS đã chốt CloudFly (D-09). T-19 chờ câu này, và T-02 chờ T-19.
 - [ ] **Q-07.** Dữ liệu trong database Supabase cũ cần giữ, xuất ra hay xóa? App cũ không còn ai dùng (chủ dự án xác nhận ngày 1/1/2027).
-- [ ] **Q-08.** Dùng nhà cung cấp TTS nào cho audio bài nghe (D-11)? Điều khoản phải cho lưu và phát lại thương mại. T-03 chờ câu này.
+- [x] **Q-08.** Dùng nhà cung cấp TTS nào cho audio bài nghe (D-11)? Trả lời ngày 1/1/2027: Kokoro cho v0 và bản miễn phí, giọng Gemini cho bản trả phí ở v1.
+- [ ] **Q-09.** Trước khi làm giọng Gemini cho bản trả phí (v1): áp dụng cho nhiệm vụ hằng ngày, Phó bản hay cả hai? Lưu file ở đâu, vì audio hiện nằm trong repo công khai và ai có link cũng nghe được (D-20)? Điều khoản Gemini chưa nói rõ về việc phân phối file audio. Mỗi giọng là một file riêng nên cần `sentence_at` riêng.
+- [ ] **Q-10.** Người dùng dưới 18 tuổi: [điều khoản Gemini API](https://aistudio.google.com/docs/terms) không cho dùng trong app hướng tới, hoặc có khả năng được dùng bởi, người dưới 18 tuổi. Nhiều người học IELTS là học sinh. Cần quyết định trước khi mời người thử (T-16), vì Speaking dùng Gemini.
 
 ---
 
@@ -444,6 +447,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 * Chủ dự án duyệt D-02 đến D-16. Thêm D-17 đến D-23 vào các task liên quan; lời nhắc lần hai xét việc chưa nộp bước nào (US-07); nói rõ câu trả lời gõ cũng gửi tới Gemini (US-08); thêm Q-08.
 * Chủ dự án duyệt nốt mục 1 (gồm điều kiện giữ streak và gợi ý khi nói) và D-18 đến D-23; cho làm T-05 song song Pha 0. T-05, T-06 và T-07 đã xong; T-13 ghi rõ gồm cả vòng lặp của `scheduler`. T-11 thêm FR-14, để màn hình và API cũng được kiểm tra là không lộ tổng số từ quá hạn.
 * T-08 làm trước phần ôn từ và Kiểm tra; phần nghe chép chờ kết quả T-03.
+* Chủ dự án trả lời Q-08 (Kokoro, bản trả phí dùng Gemini) và thêm dòng giọng đọc vào mục 6. Thêm Q-09, Q-10. T-03 có bản nháp gói 1, chưa duyệt.
 * Ngưỡng ở mục 9 không đổi.
 
 **Bản 2 (Jan 1, 2027)**
