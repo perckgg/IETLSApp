@@ -1,6 +1,0 @@
--- MVP personal mode:
--- The backend uses SUPABASE_SERVICE_ROLE_KEY and bypasses RLS.
--- Do not expose the service role key to Streamlit or browser code.
---
--- If you later add Supabase Auth, enable RLS and replace these notes
--- with user-scoped policies based on auth.uid().

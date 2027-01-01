@@ -6,7 +6,7 @@ Bộ tài liệu: [00 Quyết định](docs/new_docs/00_decisions.md) · [01 Pro
 
 Kế hoạch này theo D-09. **Đã chốt:** VPS CloudFly, PostgreSQL chạy trên VPS, backup lên Cloudflare R2, và việc dùng Discord ở D-03. Cách làm cụ thể vẫn là **Đề xuất**.
 
-> **Chưa có gì để chạy.** Repo **chưa có** file compose cho production, `Caddyfile`, và workflow GitHub Actions cho sản phẩm mới. Code của sản phẩm mới cũng chưa có. `Dockerfile` và `docker-compose.yml` ở thư mục gốc là của app Reading cũ, không dùng cho kế hoạch này. Việc viết các file đó thuộc T-19 (staging), T-05 (CI) và T-21 (production) ở [01, mục 10](docs/new_docs/01_product_spec.md).
+> **Chưa có gì để chạy.** Repo **chưa có** file compose cho production, `Caddyfile`, và workflow GitHub Actions cho sản phẩm mới. Code của sản phẩm mới cũng chưa có. Code app Reading cũ đã gỡ, còn ở tag `legacy-reading-coach`. Việc viết các file đó thuộc T-19 (staging), T-05 (CI) và T-21 (production) ở [01, mục 10](docs/new_docs/01_product_spec.md).
 
 ---
 

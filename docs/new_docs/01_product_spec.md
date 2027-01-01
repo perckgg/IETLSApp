@@ -367,7 +367,7 @@ Làm theo thứ tự trong danh sách. Mã task giữ nguyên qua các bản, n�
 
 ### Pha 1. Lõi nghiệp vụ
 
-- [ ] **T-20.** Gắn tag cho bản cũ, đẩy tag lên remote, rồi xóa code app cũ (Rust gateway, FastAPI, Next.js, schema Supabase) khỏi nhánh chính. Chỉ xóa code; dữ liệu cũ chờ Q-07. Xong khi lấy lại được bản cũ từ tag.
+- [x] **T-20.** Gắn tag `legacy-reading-coach` cho bản cũ, đẩy tag lên remote, rồi xóa code app cũ (Rust gateway, FastAPI, Next.js, schema Supabase) khỏi nhánh chính. Chỉ xóa code; dữ liệu cũ chờ Q-07. Xong khi lấy lại được bản cũ từ tag.
 - [ ] **T-05.** Khung repo mới, PostgreSQL, schema, migration bằng Alembic, event log, ledger, CI chạy test trên PostgreSQL thật. Xong khi CI dựng được database trống từ migration. (FR-19, NFR-02, NFR-08, NFR-09)
 - [ ] **T-06.** Chọn nhiệm vụ, hoàn thành, chốt ngày, Lá chắn, Tái đồng bộ. (FR-02, FR-04, FR-12, FR-13, NFR-01, NFR-02)
 - [ ] **T-07.** FSRS và giới hạn 3 từ. (FR-03, FR-14)
@@ -419,7 +419,7 @@ Làm theo thứ tự trong danh sách. Mã task giữ nguyên qua các bản, n�
 - [ ] **Q-04.** Công thức Rank và ngưỡng E → S (chốt sau v0).
 - [ ] **Q-05.** Mức giá Pro để kiểm chứng ở v1.
 - [ ] **Q-06.** Dùng tên miền nào? VPS đã chốt CloudFly (D-09). T-19 chờ câu này, và T-02 chờ T-19.
-- [ ] **Q-07.** App cũ còn ai dùng không, và dữ liệu trong database cũ cần giữ, xuất ra hay xóa?
+- [ ] **Q-07.** Dữ liệu trong database Supabase cũ cần giữ, xuất ra hay xóa? App cũ không còn ai dùng (chủ dự án xác nhận ngày 1/1/2027).
 
 ---
 
@@ -438,6 +438,7 @@ Làm theo thứ tự trong danh sách. Mã task giữ nguyên qua các bản, n�
 * Sau khi kiểm tra chéo: app không hiện link mời cho người ngoài server (US-01); người chưa học từ nào không nhận Nhiệm vụ Tái đồng bộ (US-05, D-12).
 * Theo tài liệu 05 (CloudFly): chốt VPS CloudFly, PostgreSQL trên VPS và backup lên R2; thêm chặng Beta (D-10) và phương án điền khuyết ở T-03.
 * App mặc định tiếng Anh, có chế độ tiếng Việt (D-16): thêm mục 5.5, FR-22, NFR-12.
+* Gỡ code app cũ khỏi nhánh chính (T-20).
 * Ngưỡng ở mục 9 không đổi.
 
 **Bản 2 (Jan 1, 2027)**
