@@ -1,0 +1,24 @@
+# Database cho máy dev. Chạy từ thư mục gốc của repo:
+#   kiri compose -f deploy/compose.dev.yml up -d --wait
+# Mật khẩu chỉ dùng trên máy dev; cổng chỉ mở cho chính máy này.
+name: quest-dev
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: quest
+      POSTGRES_PASSWORD: quest
+      POSTGRES_DB: quest
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quest -d quest"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

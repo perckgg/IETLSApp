@@ -4,7 +4,7 @@ Dec 31, 2026 · @Khang Hoang · Cập nhật Jan 1, 2027 (bản 3)
 
 Bộ tài liệu: [00 Quyết định](00_decisions.md) · [01 Product](01_product_spec.md) · **02 Architecture** (file này) · [03 Content](03_content_pedagogy_spec.md) · [04 API & UX](04_api_contract_ux_flows.md) · [Triển khai](../../DEPLOYMENT_PLAN.md)
 
-Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). Hiện đã chốt D-01 (PostgreSQL từ v0), việc dùng Discord ở D-03, CloudFly, PostgreSQL trên VPS, backup lên R2 ở D-09, và nguyên tắc ngôn ngữ ở D-16. Cách làm của D-03, D-09, D-16 và các mã D còn lại dùng trong file này vẫn là **Đề xuất**.
+Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). D-01 đến D-23 đều **Đã chốt**.
 
 ## 1. Tổng quan kiến trúc
 
@@ -17,7 +17,7 @@ Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). Hiện đã chốt D
    [Caddy] --- /api/* ---> [api: FastAPI] -------> [Gemini API, paid tier]
       |                       |      |
       |                       |      +--> [Discord: đăng nhập, gửi thử lời nhắc]
-      |                       |      +--> [Audio bài nghe: file tĩnh trên VPS]
+      |                       |      +--> [Audio bài nghe: có sẵn trong image]
       |                       v
       |              [db: PostgreSQL] -- pg_dump mã hóa --> [Cloudflare R2]
       |                       ^
@@ -57,12 +57,12 @@ v1 thêm: Object Storage (R2/S3) · Web Push · Cổng thanh toán
 | Thành phần | v0 | v1 | Lý do |
 | --- | --- | --- | --- |
 | **Frontend** | React / Next.js + Tailwind CSS + PWA | Giữ nguyên | Một codebase, cài được ra màn hình chính |
-| **Backend** | Python 3.11+ với FastAPI | Giữ nguyên | Dùng trực tiếp lõi Python và thư viện `fsrs` |
-| **Database** | PostgreSQL 17 tự chạy trên VPS, qua SQLAlchemy/SQLModel. Đổi schema bằng Alembic | Giữ nguyên | Không phải chuyển database khi đã có dữ liệu thật (D-01) |
-| **Lịch ôn từ** | `fsrs` 6.3.5 (`learning_steps=()`, `relearning_steps=()`) | Giữ nguyên | Khoảng ôn ngắn nhất là một ngày, khớp nhịp hằng ngày |
+| **Backend** | Python 3.12 với FastAPI; `uv`, `ruff` (D-18) | Giữ nguyên | Dùng trực tiếp lõi Python và thư viện `fsrs` |
+| **Database** | PostgreSQL 17 tự chạy trên VPS, qua SQLAlchemy 2.0 (D-18). Đổi schema bằng Alembic | Giữ nguyên | Không phải chuyển database khi đã có dữ liệu thật (D-01) |
+| **Lịch ôn từ** | `fsrs` 6.3.5 (`learning_steps=()`, `relearning_steps=()`, `enable_fuzzing=False`) | Giữ nguyên | Khoảng ôn ngắn nhất là một ngày, khớp nhịp hằng ngày. Hạn ôn so theo ngày (D-17) |
 | **AI Gateway** | Gemini Flash-Lite, nhận audio trực tiếp | Chọn lại theo kết quả G0 | Không cần STT riêng, giá thấp |
 | **Xử lý audio** | `ffmpeg`, chạy trong bộ nhớ | Giữ nguyên | Đưa mọi định dạng trình duyệt về FLAC mono 16 kHz |
-| **Audio bài nghe** | File tĩnh trên VPS | Cloudflare R2 hoặc S3 | Vài người thử chưa cần object storage |
+| **Audio bài nghe** | File trong image của `api` (D-20) | Cloudflare R2 hoặc S3 | Vài người thử chưa cần object storage |
 | **Đăng nhập** | Discord OAuth2, app tự cấp JWT | Thêm đăng ký công khai | Người thử đã ở trong server Discord (D-03) |
 | **Nhắc học** | Bot Discord nhắn riêng | Thêm Web Push, email | Xem ghi chú dưới |
 | **Nơi chạy** | Một VPS CloudFly, Docker Compose, Caddy | Giữ nguyên | Chung một tên miền nên không cần CORS (D-09) |
@@ -82,14 +82,14 @@ v1 thêm: Object Storage (R2/S3) · Web Push · Cổng thanh toán
 | `users` | `id`, `display_name`, `discord_user_id`, `discord_dm_channel_id`, `dm_failed_at`, `tz`, `send_time`, `anchor_habit`, `ui_mode`, `ui_lang`, `registered_on`, `voice_consent_at`, `paused_from`, `paused_until` | `ui_mode`: `system` / `minimal`. `ui_lang`: `en` (mặc định) / `vi` (D-16). `discord_user_id` UNIQUE. `discord_dm_channel_id` trống cho tới lần gửi thử lời nhắc đầu tiên. `dm_failed_at`: lần gần nhất không nhắn được. `registered_on` là ngày xong cài đặt ban đầu |
 | `learner_states` | `user_id`, `pack_index`, `cycle_pos`, `missed_in_a_row`, `streak`, `reserve_left`, `last_closed_date` | Khớp 1–1 với `State` ở mục 4. `last_closed_date` chống chốt trùng. Dòng này cũng là chỗ khóa của từng người học (mục 4.4) |
 | `skill_results` | `user_id`, `skill` (`listening`/`speaking`/`vocab`), `correct`, `total` | Đầu vào của `pick_extra`, cộng theo D-15. UNIQUE (`user_id`, `skill`) |
-| `packs` | `id`, `order`, `topic`, `title`, `source_url`, `license`, `credit`, `status` | `status`: `draft` / `approved` |
+| `packs` | `id`, `order`, `topic`, `title`, `source_url`, `license`, `credit`, `status`, `approved_by`, `approved_at` | `status`: `draft` / `approved`. Người duyệt và thời điểm do `packs approve` ghi (03, mục 6) |
 | `pack_words` | `pack_id`, `lemma`, `meaning_en`, `meaning_vi`, `accepted_forms_json`, `source_sentence`, `introduced_at` | 12 từ mục tiêu của mỗi gói, nạp khi duyệt gói. UNIQUE (`pack_id`, `lemma`) |
-| `items` | `id`, `pack_id`, `cycle_pos`, `kind`, `payload_json`, `answer_json`, `explanation_en`, `explanation_vi` | `kind`: `intro`, `listening`, `speaking`, `check`, `extra`. `api` chọn bản theo `ui_lang` trước khi trả về |
-| `daily_assignments` | `id`, `user_id`, `local_date`, `slot`, `pack_id`, `steps_json`, `step_index`, `status`, `sent_at`, `reminded_at`, `started_at`, `done_at` | **UNIQUE (`user_id`, `local_date`)**. `status`: `open` / `done` / `missed`. `sent_at`: nhắc lần đầu; `reminded_at`: nhắc lại. `steps_json` có cả đáp án ôn từ, phải bỏ ra trước khi trả cho client |
+| `items` | `id`, `pack_id`, `cycle_pos`, `kind`, `payload_json`, `answer_json`, `explanation_en`, `explanation_vi` | `kind`: `intro`, `listening`, `speaking`, `check`. Bài bổ sung là `listening` hoặc `speaking` có `cycle_pos` bằng 6 (D-23). `api` chọn bản theo `ui_lang` trước khi trả về |
+| `daily_assignments` | `id`, `user_id`, `local_date`, `slot`, `pack_id`, `steps_json`, `step_index`, `status`, `sent_at`, `reminded_at`, `started_at`, `done_at` | **UNIQUE (`user_id`, `local_date`)**. `status`: `open` / `done` / `missed`. `sent_at`: nhắc lần đầu; `reminded_at`: nhắc lại. `started_at`: lần đầu người học mở nhiệm vụ (D-19). `steps_json` có cả đáp án ôn từ, phải bỏ ra trước khi trả cho client |
 | `attempts` | `id`, `user_id`, `assignment_id`, `item_id`, `step_index`, `turn_index`, `mode`, `client_attempt_id`, `response_json`, `transcript`, `duration_sec`, `graded`, `passed`, `feedback_json`, `created_at` | **UNIQUE (`user_id`, `client_attempt_id`)** chống tính trùng. `mode`: `voice` / `text`. `graded`: trống khi đang chấm, `true` khi chấm được, `false` khi không chấm được |
 | `word_cards` | `user_id`, `lemma`, `fsrs_state`, `due_at` | UNIQUE (`user_id`, `lemma`) |
 | `ai_usage_ledger` | `id`, `user_id`, `attempt_id`, `feature`, `model`, `tokens_in`, `tokens_out`, `audio_sec`, `cost_usd`, `status`, `created_at` | Ghi cả lần gọi lỗi |
-| `events` | `id`, `user_id`, `type`, `at`, `data_json` | Chỉ ghi thêm; nguồn tính M1–M4 |
+| `events` | `id`, `user_id`, `type`, `at`, `data_json` | Chỉ ghi thêm; nguồn tính M1–M4. Danh sách `type` ở mục 3.3 |
 
 **Kiểu dữ liệu:**
 
@@ -98,6 +98,12 @@ v1 thêm: Object Storage (R2/S3) · Web Push · Cổng thanh toán
 * `time` cho `send_time`, hiểu theo `tz` của người học. `tz` lưu tên IANA, ví dụ `Asia/Ho_Chi_Minh`.
 * `jsonb` cho các trường `*_json` và `fsrs_state`.
 * `text` cho ID của Discord, vì [API trả ID dạng chuỗi](https://docs.discord.com/developers/reference).
+* `uuid` cho `id` của `users`, `daily_assignments`, `attempts`, `ai_usage_ledger` và cho `client_attempt_id`. `packs.id` và `items.id` là `text`, lấy từ `pack_id` và `item_id` trong gói. `events.id` là số tăng dần.
+* Cột chỉ nhận một số giá trị cố định (`status`, `slot`, `kind`...) là chữ kèm ràng buộc `CHECK`, không dùng kiểu enum của PostgreSQL, để migration sau này dễ thêm giá trị. Riêng `events.type` do code kiểm tra.
+* `ai_usage_ledger.status`: `ok`, `invalid` (trả về sai schema), `timeout`, `error`.
+
+**Xóa người học:** xóa dòng `users` thì mọi bảng có `user_id` bị xóa theo. Riêng `ai_usage_ledger` giữ lại số token và chi phí, nhưng `user_id` và `attempt_id` thành trống, nên không còn biết là của ai.
+
 * Muốn biết "hôm nay" thì đổi thời điểm hiện tại sang `tz` của người học, không dùng múi giờ của server.
 
 ### 3.2. v1 thêm
@@ -109,6 +115,34 @@ v1 thêm: Object Storage (R2/S3) · Web Push · Cổng thanh toán
 | `users.email`, `users.plan`, `payments`, `push_subscriptions` | Đăng ký công khai, gói Pro, Web Push |
 
 Làm bài trong Phó bản cập nhật `user_stats` và `word_cards`, nhưng không đụng tới `daily_assignments`.
+
+### 3.3. Danh sách event (v0)
+
+Theo D-19. Mọi event đều có `user_id` và `at`.
+
+| `type` | Ghi khi | `data_json` |
+| --- | --- | --- |
+| `assignment_created` | Tạo được nhiệm vụ | `assignment_id`, `local_date`, `slot`, `by` (`scheduler` / `api`) |
+| `quest_started` | Ghi `started_at` | `assignment_id` |
+| `step_submitted` | Một bước hoặc một lượt được tính là đã nộp | `assignment_id`, `step_index`, `kind`, `turn_index`, `attempt_id` |
+| `quest_completed` | Nhiệm vụ chuyển sang `done` | `assignment_id`, `local_date`, `slot` |
+| `day_closed` | Chốt một ngày | `local_date`, `outcome` (`done` / `missed` / `not_assigned` / `paused` / `registration_day`), `reserve_used`, `streak` |
+| `reminder_sent` | Discord nhận lời nhắc hằng ngày | `assignment_id`, `nth` (1 hoặc 2), `planned_at` |
+| `reminder_failed` | Không nhắn được cho người học | `assignment_id` (trống khi gửi thử), `discord_code` |
+| `evidence_mismatch` | Câu trích của LLM không có trong bản chép lời | `attempt_id`, `idea_id` |
+| `paused`, `resumed` | Tạm dừng hoặc tiếp tục | `paused_from`, `paused_until` |
+| `packs_exhausted` | Người học hết gói lần đầu | `pack_count` |
+
+* Event ghi trong cùng transaction với thay đổi mà nó mô tả, để gọi trùng không ghi hai lần. Riêng `reminder_sent` và `reminder_failed` ghi sau khi Discord trả lời.
+* Không ghi bản chép lời, câu trả lời hay token vào `data_json`.
+
+| Cần tính | Lấy từ |
+| --- | --- |
+| M1 | Số `quest_completed` trong 14 ngày |
+| M2 | Chuỗi `day_closed` có `outcome` là `missed`, và `quest_completed` trong 2 ngày kế tiếp |
+| M3 | `quest_completed` trừ `quest_started` của cùng nhiệm vụ |
+| M4 | `quest_completed` chia `assignment_created`, riêng cho `speaking` và `listening` |
+| NFR-04 | `at` trừ `planned_at` của `reminder_sent` |
 
 ---
 
@@ -221,7 +255,7 @@ def words_hit(transcript: str, forms: Mapping[str, Iterable[str]]) -> set[str]:
 
 1. **Một gói là 7 nhiệm vụ**, xong thì sang gói kế tiếp ngay hôm sau, không chờ thứ Hai. Với 14 ngày, hai gói luôn đủ, dù người học lỡ ngày nào.
 2. **Bài bổ sung:** gọi `pick_extra` để chọn Listening hoặc Speaking. Mỗi gói có sẵn một bài cho mỗi loại.
-3. **Hết gói:** giao nhiệm vụ chỉ ôn từ và báo cho người soạn. Ngày chỉ ôn từ và ngày Tái đồng bộ lấy đủ 3 thẻ, thiếu thẻ đến hạn thì lấy thẻ sắp đến hạn nhất (D-12).
+3. **Hết gói:** giao nhiệm vụ chỉ ôn từ và báo cho chủ dự án (D-22). Ngày chỉ ôn từ và ngày Tái đồng bộ lấy đủ 3 thẻ, thiếu thẻ đến hạn thì lấy thẻ sắp đến hạn nhất (D-12).
 4. **Giao bài:** scheduler tạo nhiệm vụ lúc `send_time`, trễ quá 3 giờ thì không tạo nữa (D-13). Nếu người học mở app khi chưa có nhiệm vụ, `GET /daily/today` tạo luôn. Bên nào tạo cũng theo đúng ba bước:
    1. Chốt hết các ngày trước đã quá 00:30 mà chưa chốt, vì `choose_slot` cần trạng thái đã chốt.
    2. `INSERT ... ON CONFLICT (user_id, local_date) DO NOTHING`.
@@ -230,10 +264,10 @@ def words_hit(transcript: str, forms: Mapping[str, Iterable[str]]) -> set[str]:
 6. **Chốt ngày:** `close_day` chạy lúc **00:30 theo giờ của từng người**. Ai đang làm dở lúc nửa đêm có thêm 30 phút; trong khoảng đó `GET /daily/today` vẫn trả nhiệm vụ của hôm trước. Việc chốt cũng khóa `learner_states`, và ghi `last_closed_date` trong cùng transaction.
 7. **Ngày đã chốt hay chưa** xét bằng `last_closed_date`, không xét bằng `status`. Nhiệm vụ dở của ngày không bị tính là lỡ (ngày đăng ký, ngày tạm dừng) vẫn để `open`. Nộp vào ngày đã chốt thì nhận 409 `DAY_CLOSED`.
 8. **Nhắc học:** trước khi gửi, scheduler giành quyền bằng `UPDATE ... SET sent_at = now() WHERE ... AND sent_at IS NULL RETURNING id`. Không nhận được dòng nào thì không gửi.
-   * Nhắc lại sau 3 giờ làm tương tự với `reminded_at`, chỉ khi người học chưa bắt đầu và ngày chưa chốt.
+   * Nhắc lại sau 3 giờ làm tương tự với `reminded_at`, chỉ khi người học chưa nộp bước nào (không có dòng `attempts` nào của nhiệm vụ đó, D-19) và ngày chưa chốt.
    * Người chưa có `discord_dm_channel_id` thì không gửi được; app hiện hướng dẫn gửi thử lời nhắc.
    * Discord trả lỗi tạm thời rõ ràng (429, 5xx) thì xóa dấu vừa ghi để vòng sau gửi lại. Với 429, chờ đủ thời gian [Discord yêu cầu](https://docs.discord.com/developers/topics/rate-limits).
-   * Discord trả lỗi 50007 hoặc 50278 (người học tắt tin nhắn riêng hoặc đã rời server) thì không gửi lại: ghi `dm_failed_at` và event `reminder_failed`, báo cho chủ dự án.
+   * Discord trả lỗi 50007 hoặc 50278 (người học tắt tin nhắn riêng hoặc đã rời server) thì không gửi lại: ghi `dm_failed_at` và event `reminder_failed`, báo cho chủ dự án (D-22).
    * Hết thời gian chờ, hoặc tiến trình chết giữa chừng, thì không biết tin đã đi chưa. Khi đó không gửi lại: thà mất một lời nhắc còn hơn nhắc trùng.
 
 ### 4.3. Các trường hợp biên phải có test
@@ -246,6 +280,8 @@ def words_hit(transcript: str, forms: Mapping[str, Iterable[str]]) -> set[str]:
 | Scheduler chạy lại muộn hơn `send_time` quá 3 giờ | Không giao, không nhắc, không trừ Lá chắn. Người học tự mở app thì vẫn nhận nhiệm vụ (D-13) |
 | Đăng ký xong lỡ ngay hai ngày đầu, chưa có thẻ từ | Nhận nhiệm vụ bình thường, không phải Tái đồng bộ (D-12) |
 | Ngày Tái đồng bộ mà không thẻ nào đến hạn | Lấy 3 thẻ sắp đến hạn nhất (D-12) |
+| Thẻ đến hạn hôm nay lúc 20:20, nhiệm vụ tạo lúc 20:00 | Thẻ có trong nhiệm vụ hôm nay (D-17) |
+| Mở nhiệm vụ rồi thoát, 3 giờ sau chưa nộp bước nào | Vẫn nhắc lần hai (D-19) |
 | Chốt ngày chạy hai lần cho cùng một ngày | Lần hai không có tác dụng (`last_closed_date`) |
 | Server ngừng nhiều ngày rồi chạy lại | Chốt lần lượt từng ngày còn thiếu |
 | Đổi múi giờ giữa ngày | Có hiệu lực từ nhiệm vụ kế tiếp |
@@ -258,7 +294,7 @@ def words_hit(transcript: str, forms: Mapping[str, Iterable[str]]) -> set[str]:
 
 ### 4.4. PostgreSQL
 
-Ba mẫu dưới đây là thiết kế, **chưa chạy thử**. T-05 và T-06 phải có test gọi song song cho từng mẫu, trên PostgreSQL thật.
+Ba mẫu dưới đây nằm trong `backend/src/quest/store.py`, đã có test gọi song song trên PostgreSQL thật (T-05). T-06 phải test thêm khi ghép với `complete` và `close_day`.
 
 ```sql
 -- Hoàn thành và chốt ngày: cùng khóa một dòng nên phải chờ nhau
@@ -279,7 +315,7 @@ WHERE id = :id AND sent_at IS NULL AND status = 'open'
 RETURNING id;
 ```
 
-* **Khóa trước, đọc sau.** Dữ liệu đọc trước khi có khóa có thể đã cũ, kể cả object SQLAlchemy đã nạp sẵn trong session. Dùng mức cô lập mặc định `READ COMMITTED`.
+* **Khóa trước, đọc sau.** Dữ liệu đọc trước khi có khóa có thể đã cũ, kể cả object SQLAlchemy đã nạp sẵn trong session, nên câu khóa phải có `populate_existing`. Dùng mức cô lập mặc định `READ COMMITTED`.
 * **Thứ tự khóa** luôn là `learner_states` trước, bảng khác sau, để hai transaction không chờ vòng quanh nhau.
 * **Transaction ngắn:** không gọi Gemini hay Discord khi đang giữ transaction.
 * **Kết nối** thẳng tới container `db` trong mạng nội bộ của Docker, không qua pooler. Tổng số kết nối của `api` và `scheduler` phải nhỏ hơn `max_connections`.
@@ -307,6 +343,7 @@ Client gửi file rồi chờ kết quả trong cùng một request. Đây khôn
    * **Bước và lượt:** server tự tìm `step_index` bằng cách tra `item_id` trong `steps_json`. Lượt 2 chỉ nhận khi lượt 1 đã nộp, sai thứ tự thì trả 409 `STEP_OUT_OF_ORDER`.
    * **Thử lại:** vẫn nhận khi nhiệm vụ đã `done`, miễn là ngày chưa chốt và lượt đó chưa đủ 3 lần gửi.
 3. Giải mã bằng `ffmpeg` trong bộ nhớ sang FLAC mono 16 kHz. **Thời lượng đo từ dữ liệu đã giải mã**, vì file ghi trực tiếp từ trình duyệt có thể không có thời lượng trong header. Số `ffmpeg` chạy cùng lúc trên cả VPS không quá số vCPU (2 với máy 2 vCPU), để không làm nghẽn `db` và `web`.
+   * **Câu trả lời gõ (D-21):** bỏ qua bước này và phần đồng ý ghi âm. Bản chép lời là đúng chữ người học gõ. Các bước còn lại như nhau; bước 5 gửi chữ thay cho audio, và không tính số từ mỗi phút.
 4. Trong một transaction: khóa `learner_states`, ghi `attempts` với `graded` trống, chuyển sang bước kế tiếp hoặc gọi `complete` nếu là bước cuối. Commit trước khi gọi AI. Từ đây bước này đã được tính, dù AI có lỗi hay không.
    * Ghi bằng `INSERT ... ON CONFLICT (user_id, client_attempt_id) DO NOTHING`. Không ghi được nghĩa là request khác đang chấm đúng lần nộp này: quay lại chờ như bước 1.
    * "Thử lại lượt này" trên một lượt đã tính thì chỉ ghi thêm `attempts`, không chuyển bước và không gọi `complete` lần nữa.
@@ -376,6 +413,7 @@ Mỗi tuần có tối đa 4 ngày Speaking, 2 lượt/ngày, trung bình 1,5 l�
 
 * **Chỉ dùng Gemini paid tier** cho giọng nói người dùng. Theo [bảng giá](https://aistudio.google.com/docs/pricing), dữ liệu ở free tier được dùng để cải thiện sản phẩm của Google, còn paid tier thì không.
 * Xóa audio ở backend không kiểm soát được dữ liệu phía Google. Màn hình xin đồng ý phải nói rõ audio được gửi cho bên thứ ba.
+* Câu trả lời gõ cũng gửi tới Gemini, nên cũng chỉ dùng paid tier, và phải nói rõ ngay dưới ô gõ (D-21).
 * Bản chép lời là dữ liệu cá nhân: nằm trong `/me/export` và bị xóa cùng tài khoản.
 * Link trong lời nhắc là link thường, không chứa token. Ai mở cũng phải đăng nhập bằng tài khoản Discord của mình.
 * Không ghi token, `code` của Discord, audio hoặc bản chép lời vào log.
@@ -449,3 +487,5 @@ Ba ràng buộc từ file này mà bản triển khai phải giữ:
 * Sau khi kiểm tra chéo: `choose_slot` nhận `has_cards` (D-12), quy tắc giao bài trễ (D-13), cách cộng `skill_results` (D-15), bảng `pack_words`; 3 trường hợp biên mới.
 * Theo tài liệu 05 (CloudFly): PostgreSQL tự chạy trên VPS, backup lên R2 (D-09); so trích dẫn bằng `tokenize`; quy tắc tìm `step_index`, thứ tự lượt và thử lại; giới hạn `ffmpeg`; S-03 đo giờ cao điểm.
 * Ngôn ngữ (D-16): thêm `ui_lang`, `meaning_en`, `explanation_en` / `explanation_vi`; `suggestion` viết theo ngôn ngữ người học.
+* Chủ dự án duyệt D-02 đến D-16. Thêm mục 3.3 (danh sách event), hạn ôn theo ngày, cách xử lý câu trả lời gõ, hai trường hợp biên mới (D-17 đến D-23); `packs` có người duyệt và thời điểm duyệt; bỏ `kind` là `extra`.
+* T-05: ghi rõ kiểu ID, trạng thái của ledger và những gì còn lại khi xóa người học (mục 3.1); ba mẫu ở mục 4.4 đã có code và test.

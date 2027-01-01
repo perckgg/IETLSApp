@@ -4,12 +4,13 @@ Dec 31, 2026 · @Khang Hoang · Cập nhật Jan 1, 2027 (bản 3)
 
 Bộ tài liệu: [00 Quyết định](00_decisions.md) · [01 Product](01_product_spec.md) · [02 Architecture](02_system_architecture.md) · [03 Content](03_content_pedagogy_spec.md) · **04 API & UX** (file này) · [Triển khai](../../DEPLOYMENT_PLAN.md)
 
-Phần tiến trình, đăng nhập, ôn từ và nghe chép theo D-02 đến D-06 ở [00 Quyết định](00_decisions.md), đang ở trạng thái **Đề xuất**. Riêng việc dùng Discord làm kênh mời, đăng nhập và nhắc học là **Đã chốt**.
+Phần tiến trình, đăng nhập, ôn từ và nghe chép theo D-02 đến D-06 ở [00 Quyết định](00_decisions.md), đều **Đã chốt**. D-19 đến D-22 cũng vậy.
 
 ## 1. Quy ước chung
 
 * Tiền tố `/api/v1`. Mọi endpoint trừ `/auth/discord/start` và `/auth/exchange` cần `Authorization: Bearer <JWT>`.
-* `GET /api/health` nằm ngoài `/api/v1`, không cần JWT, dùng cho việc theo dõi. Trả 200 với `{"data": {"status": "ok", "version": "<mã commit>"}, "error": null}` khi đọc được database, 503 khi không đọc được. Không gọi Gemini hay Discord.
+* `GET /api/health` nằm ngoài `/api/v1`, không cần JWT, dùng cho việc theo dõi. Trả 200 với `{"data": {"status": "ok", "version": "<mã commit>"}, "error": null}` khi đọc được database; khi không đọc được, hoặc chưa chạy migration, thì trả 503 với mã `DATABASE_UNAVAILABLE`. Không gọi Gemini hay Discord.
+* `GET /api/audio/{pack_id}/{file}` cũng nằm ngoài `/api/v1` và không cần JWT, vì thẻ `<audio>` không gửi được header (D-20). Hỗ trợ HTTP Range. File không thuộc gói đã duyệt thì trả 404.
 * Thành công: `{"data": {...}, "error": null}`. Lỗi: `{"data": null, "error": {"code": "...", "message": "..."}}`. `message` theo ngôn ngữ của người học.
 * **Ngôn ngữ (D-16):** server trả sẵn nội dung theo `ui_lang`, tên trường không có đuôi `_en` hay `_vi`. Trước khi đăng nhập thì theo header `Accept-Language`, mặc định tiếng Anh. Ví dụ trong file này là chế độ tiếng Anh. `prompt_en`, `reply_en`, bài đọc và audio luôn là tiếng Anh.
 * JWT sống **30 ngày**, không có refresh token ở v0. Mỗi lần đăng nhập thì nhận JWT mới; JWT trên máy khác vẫn dùng được tới khi hết hạn.
@@ -103,7 +104,7 @@ Hai loại bước còn lại có dạng:
     "index": 2,
     "kind": "listening",
     "item_id": "uh-ls-1",
-    "audio_url": "...",
+    "audio_url": "/api/audio/urban-heat-01/uh-ls-1.mp3",
     "duration_sec": 72,
     "sentence_count": 3,
     "sentence_at": [[6.0, 9.5], [27.0, 32.0], [58.5, 65.0]]
@@ -130,6 +131,7 @@ Hai loại bước còn lại có dạng:
 * `slot` là `comeback` khi bỏ từ 2 ngày liên tiếp; khi đó chỉ có một bước `review`. Người chưa học từ nào thì nhận nhiệm vụ bình thường, nên `steps` không bao giờ rỗng, trừ khi tạm dừng (D-12).
 * `next_turn_index` là lượt Speaking kế tiếp phải nộp, để tải lại trang giữa màn vẫn vào đúng lượt.
 * `sentence_at` là giây bắt đầu và kết thúc của từng câu phải chép, dùng cho nút nghe lại từng câu (D-14).
+* Lần đầu trả một nhiệm vụ cho người học thì server ghi `started_at` (D-19). Các lần sau không đổi.
 * Không trả về đáp án, không đánh dấu lựa chọn nào là đúng, và không trả về tổng số từ đến hạn.
 * Khi tạm dừng, `data.status` là `paused` và `steps` rỗng.
 
@@ -308,6 +310,7 @@ Trả về khi chấm được:
 * `reply_en` và `reply_translation` lấy từ kịch bản đã duyệt, không do AI sinh. `reply_translation` là bản tiếng Việt, và là `null` ở chế độ tiếng Anh.
 * `one_key_feedback` viết theo `ui_lang` lúc nộp; đổi ngôn ngữ sau đó không dịch lại.
 * `pace_wpm` chỉ để tham khảo, là `null` khi gõ.
+* Câu trả lời gõ được chấm như câu trả lời nói và cũng gửi tới Gemini, nhưng không cần đồng ý ghi âm (D-21).
 * AI lỗi hoặc quá 15 giây: `graded: false`, `passed: null`, `checks: null`; `submitted`, `next` và `daily` vẫn như bình thường.
 * Mỗi lượt có tối đa 3 lần gửi: 1 lần đầu và 2 lần thử lại. Quá số lần thì trả 409 `NO_RETRIES_LEFT`. Thử lại không làm thay đổi streak, và vẫn được khi nhiệm vụ đã `done`, miễn là ngày chưa chốt.
 * Điểm kỹ năng chỉ tính lần nộp đầu của mỗi lượt (D-15).
@@ -394,7 +397,7 @@ Trả về `{"data": {"onboarded": true}, "error": null}`. Sau đó client gọi
 
 * `api` gọi Discord ngay trong request để báo được kết quả. Lần đầu thì mở cuộc trò chuyện riêng và lưu `discord_dm_channel_id`; lần sau gửi vào đúng cuộc trò chuyện đó.
 * Gửi được thì trả `{"data": {"sent": true}, "error": null}` và xóa `dm_failed_at` nếu có.
-* Discord báo lỗi 50007 hoặc 50278 thì ghi `dm_failed_at`, ghi event `reminder_failed`, báo cho chủ dự án và trả 409 `DM_BLOCKED`.
+* Discord báo lỗi 50007 hoặc 50278 thì ghi `dm_failed_at`, ghi event `reminder_failed`, báo cho chủ dự án (D-22) và trả 409 `DM_BLOCKED`.
 * Gửi thử không thành công vẫn học được bình thường.
 
 `GET /me/status` có trường `reminder_ready`. Trường này là `true` khi đã có `discord_dm_channel_id` và `dm_failed_at` trống. Khi là `false`, người học không nhận được lời nhắc, nên client hiện hướng dẫn bật tin nhắn riêng kèm nút "Gửi thử lời nhắc".
@@ -446,7 +449,7 @@ sequenceDiagram
         API-->>W: Kết quả + bước kế tiếp
     end
     API-->>W: HOÀN THÀNH, streak + 1
-    Note over S,D: Sau 3 giờ chưa bắt đầu thì nhắc thêm 1 lần, ghi reminded_at
+    Note over S,D: Sau 3 giờ chưa nộp bước nào thì nhắc thêm 1 lần, ghi reminded_at
 ```
 
 `scheduler` làm việc thẳng với database và REST API của Discord, không gọi `api`. Chốt ngày lúc 00:30 do `scheduler` chạy; nếu nó chưa kịp chốt thì `api` chốt các ngày đã quá hạn trước khi tạo nhiệm vụ mới ([02, mục 4.2](02_system_architecture.md)).
@@ -579,6 +582,7 @@ sequenceDiagram
 * Nghe chép luôn hiện câu gốc sau khi chấm, tô các từ ở `wrong_at` và ghi các từ ở `extra`, kể cả khi câu được tính là đúng.
 * Lời nhắc chỉ gửi riêng cho từng người. Không nhắc tên ai bị lỡ ngày, không đăng streak hay kết quả của ai lên kênh chung.
 * Thông báo quyền riêng tư và màn hình xóa tài khoản ghi rõ hai mốc ở D-08: 24 giờ với dữ liệu đang chạy, tối đa 7 ngày với backup. Ghi thêm rằng việc xóa không gồm dữ liệu đã gửi cho Google và các lời nhắc cũ trong Discord.
+* Ngay dưới ô "Gõ thay vì nói" có một dòng nói rằng câu trả lời được gửi tới Google Gemini để chấm (D-21). Thông báo quyền riêng tư cũng ghi điều này.
 
 ---
 
@@ -598,3 +602,5 @@ sequenceDiagram
 * Sau khi kiểm tra chéo: thêm `GET /api/health`, `next_turn_index`, `sentence_at` (D-14); `NOT_A_MEMBER` không trả link mời nữa (D-03).
 * Theo tài liệu 05: ghi rõ quy tắc thử lại và thứ tự lượt Speaking, thêm mã `NO_RETRIES_LEFT`.
 * Ngôn ngữ (D-16): nội dung trả theo `ui_lang`, bỏ đuôi `_vi`; `message` thay `message_vi`; ôn từ gửi `option_id`; thêm `reply_translation`.
+* Chủ dự án duyệt D-02 đến D-06 và D-08. Thêm đường dẫn audio không cần JWT (D-20), lúc ghi `started_at` (D-19), và cách xử lý câu trả lời gõ (D-21).
+* T-05: `GET /api/health` trả mã `DATABASE_UNAVAILABLE` khi lỗi.

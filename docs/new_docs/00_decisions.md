@@ -9,21 +9,28 @@ File này ghi những quyết định ảnh hưởng tới nhiều tài liệu. 
 | ID | Quyết định | Trạng thái | Chi tiết ở |
 | --- | --- | --- | --- |
 | D-01 | PostgreSQL ngay từ v0, không dùng SQLite | Đã chốt | 02 |
-| D-02 | Mỗi tiến trình một việc: `web`, `api`, `scheduler` | Đề xuất | 02 |
-| D-03 | Dùng Discord thay Telegram để mời, đăng nhập và nhắc học | Kênh Discord: Đã chốt. Cách làm: Đề xuất | 01, 02, 04 |
-| D-04 | JWT sống 30 ngày, không có refresh token ở v0 | Đề xuất | 02, 04 |
-| D-05 | Ôn từ bằng trắc nghiệm 4 lựa chọn | Đề xuất | 03, 04 |
-| D-06 | Chấm nghe chép theo từ, có dung sai | Đề xuất | 03, 04 |
-| D-07 | `words_hit` nhận cụm từ và mọi loại dấu câu | Đề xuất | 02, 03 |
-| D-08 | Xóa dữ liệu trong 24 giờ; backup hết hạn sau 7 ngày | Đề xuất | 01, 02 |
-| D-09 | Production: một VPS CloudFly chạy Docker Compose, gồm cả PostgreSQL; backup lên Cloudflare R2 | Nơi chạy, database và R2: Đã chốt. Cách làm: Đề xuất | 01, 02, Triển khai |
-| D-10 | Thử kín, rồi Beta 20–30 người, rồi mới mở đăng ký công khai | Đề xuất | 01 |
-| D-11 | Không dùng `edge-tts` cho audio bài nghe khi chưa kiểm tra điều khoản | Đề xuất | 03 |
-| D-12 | Không bao giờ giao nhiệm vụ rỗng | Đề xuất | 01, 02, 04 |
-| D-13 | Hệ thống giao bài trễ thì người học không bị tính lỡ | Đề xuất | 02 |
-| D-14 | Nghe chép: nghe cả bài, rồi nghe lại từng câu để chép | Đề xuất | 03, 04 |
-| D-15 | Cách cộng điểm kỹ năng để chọn bài bổ sung | Đề xuất | 02, 03 |
-| D-16 | App mặc định tiếng Anh, có chế độ tiếng Việt | Nguyên tắc: Đã chốt. Cách làm: Đề xuất | 01, 02, 03, 04 |
+| D-02 | Mỗi tiến trình một việc: `web`, `api`, `scheduler` | Đã chốt | 02 |
+| D-03 | Dùng Discord thay Telegram để mời, đăng nhập và nhắc học | Đã chốt | 01, 02, 04 |
+| D-04 | JWT sống 30 ngày, không có refresh token ở v0 | Đã chốt | 02, 04 |
+| D-05 | Ôn từ bằng trắc nghiệm 4 lựa chọn | Đã chốt | 03, 04 |
+| D-06 | Chấm nghe chép theo từ, có dung sai | Đã chốt | 03, 04 |
+| D-07 | `words_hit` nhận cụm từ và mọi loại dấu câu | Đã chốt | 02, 03 |
+| D-08 | Xóa dữ liệu trong 24 giờ; backup hết hạn sau 7 ngày | Đã chốt | 01, 02 |
+| D-09 | Production: một VPS CloudFly chạy Docker Compose, gồm cả PostgreSQL; backup lên Cloudflare R2 | Đã chốt | 01, 02, Triển khai |
+| D-10 | Thử kín, rồi Beta 20–30 người, rồi mới mở đăng ký công khai | Đã chốt | 01 |
+| D-11 | Không dùng `edge-tts` cho audio bài nghe khi chưa kiểm tra điều khoản | Đã chốt | 03 |
+| D-12 | Không bao giờ giao nhiệm vụ rỗng | Đã chốt | 01, 02, 04 |
+| D-13 | Hệ thống giao bài trễ thì người học không bị tính lỡ | Đã chốt | 02 |
+| D-14 | Nghe chép: nghe cả bài, rồi nghe lại từng câu để chép | Đã chốt | 03, 04 |
+| D-15 | Cách cộng điểm kỹ năng để chọn bài bổ sung | Đã chốt | 02, 03 |
+| D-16 | App mặc định tiếng Anh, có chế độ tiếng Việt | Đã chốt | 01, 02, 03, 04 |
+| D-17 | Từ ôn đến hạn tính theo ngày, không theo giờ | Đã chốt | 02 |
+| D-18 | Khung repo và công cụ | Đã chốt | 02 |
+| D-19 | Định nghĩa "bắt đầu" và danh sách event | Đã chốt | 01, 02, 04 |
+| D-20 | Audio bài nghe phát ở đường dẫn không cần JWT | Đã chốt | 02, 04, Triển khai |
+| D-21 | Câu trả lời gõ cũng gửi cho Gemini, và phải nói rõ | Đã chốt | 01, 02, 04 |
+| D-22 | Báo chủ dự án qua webhook của một kênh Discord riêng | Đã chốt | 02, 04, Triển khai |
+| D-23 | Bài bổ sung ghi đúng loại bài, không có loại `extra` | Đã chốt | 02, 03 |
 
 ---
 
@@ -32,7 +39,7 @@ File này ghi những quyết định ảnh hưởng tới nhiều tài liệu. 
 * **Lý do:** app hướng tới người dùng thật. Chuyển database khi đã có dữ liệu thật rủi ro hơn làm ngay từ đầu.
 * **Production:** container `postgres:17-alpine` trên chính VPS CloudFly (D-09). Dữ liệu nằm trong volume riêng. Chỉ `api`, `scheduler` và các lệnh chạy một lần (migration, backup) kết nối.
 * **Dev và test:** container `postgres:17-alpine`, chạy bằng kiri trên máy dev.
-* **Truy cập:** SQLAlchemy/SQLModel. Mọi thay đổi schema đi qua Alembic.
+* **Truy cập:** SQLAlchemy 2.0 (D-18). Mọi thay đổi schema đi qua Alembic.
 * **Bảo mật:** không mở cổng 5432 ra ngoài VPS. App dùng tài khoản database riêng, không dùng tài khoản quản trị.
 * **Kiểu thời gian:** `timestamptz` cho thời điểm, `date` cho `local_date`.
 * **Ghi đồng thời:**
@@ -202,6 +209,60 @@ Câu Kiểm tra không có audio không cộng vào đâu. Lượt AI không ch�
 * **Góp ý của AI** viết theo `ui_lang` lúc nộp. Đổi ngôn ngữ sau đó không dịch lại góp ý cũ.
 * **Màn hình xin đồng ý ghi âm, quyền riêng tư và xóa tài khoản** phải có nút đổi ngôn ngữ ngay trên đầu, vì đồng ý chỉ có giá trị khi người học hiểu mình đồng ý điều gì.
 
+## D-17. Từ ôn đến hạn tính theo ngày
+
+* **Vấn đề:** `fsrs` đặt hạn theo giờ. Học lúc 20:20 thì hai ngày sau thẻ mới đến hạn lúc 20:20, trong khi nhiệm vụ được tạo lúc 20:00. So theo giờ thì thẻ bị bỏ sót và trễ thêm một ngày.
+* **Quy tắc:** thẻ đến hạn khi ngày của `due_at`, đổi sang `tz` của người học, không muộn hơn `local_date` của nhiệm vụ. Lấy thẻ có `due_at` sớm nhất trước, bằng nhau thì theo `lemma`.
+* Tạo `Scheduler` với `enable_fuzzing=False`. Mặc định của thư viện là bật, làm khoảng ôn lệch ngẫu nhiên và test không ổn định.
+
+## D-18. Khung repo và công cụ
+
+* **Công cụ:** Python 3.12, SQLAlchemy 2.0 (không dùng SQLModel), `uv` để quản lý thư viện, `ruff` để lint và định dạng.
+* **Truy cập database:** SQLAlchemy chạy đồng bộ, endpoint viết bằng `def` thường. Đơn giản hơn bản async và đủ cho quy mô v0; đo lại trước Beta.
+* **Thư mục:**
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `backend/` | Một gói Python gồm lõi nghiệp vụ, `api`, `scheduler` và CLI `packs`; migration Alembic; test |
+| `web/` | Next.js. File dịch ở `web/messages/` |
+| `packs/<pack_id>/` | `pack.json` và audio của gói đó |
+| `deploy/` | File compose, `Caddyfile`, script backup |
+
+## D-19. "Bắt đầu" và event
+
+* **`started_at`** là lần đầu `GET /daily/today` trả nhiệm vụ đó cho người học. `scheduler` tạo nhiệm vụ thì chưa tính là bắt đầu.
+* **M3** của một nhiệm vụ là `done_at` trừ `started_at`, chỉ tính nhiệm vụ đã xong. Người học bỏ dở rồi quay lại thì khoảng nghỉ vẫn nằm trong số này; dùng trung vị nên vài ca như vậy ít làm lệch kết quả.
+* **Nhắc lần hai** xét việc **chưa nộp bước nào**, không xét `started_at`. Nếu không, người chỉ mở app rồi thoát sẽ mất lời nhắc.
+* **M4** chỉ so các ngày có `slot` là `speaking` và `listening`, không tính ngày bổ sung.
+* Danh sách event ở [02, mục 3.3](02_system_architecture.md). Muốn thêm loại mới thì sửa danh sách đó trước.
+
+## D-20. Audio bài nghe
+
+* **Vấn đề:** thẻ `<audio>` không gửi được header `Authorization`, trong khi mọi endpoint ở `/api/v1` cần JWT.
+* `api` phát audio ở `GET /api/audio/{pack_id}/{file}`, nằm ngoài `/api/v1` và không cần JWT. Ai có link thì nghe được; chấp nhận được vì đó là học liệu, không phải dữ liệu cá nhân.
+* Phải trả được từng đoạn của file (HTTP Range), để nghe lại từng câu và để chạy trên Safari.
+* Chỉ phát file thuộc gói đã duyệt. Tên file tra từ database, không ghép thẳng đường dẫn từ URL.
+* Audio nằm trong Git cạnh `pack.json` và được đóng vào image của `api`, nên luôn khớp với gói và không phải chép tay lên VPS. Khi số gói làm image quá lớn thì chuyển sang R2 (v1).
+
+## D-21. Câu trả lời gõ
+
+* Chấm như câu trả lời nói, chỉ bỏ phần audio. Bản chép lời là **đúng chữ người học gõ**, không lấy lại từ LLM.
+* Chữ gõ cũng được gửi tới Google Gemini, kể cả khi người học đã từ chối ghi âm. Vì vậy ngay dưới ô gõ phải có một dòng nói rõ điều này, và thông báo quyền riêng tư cũng phải ghi.
+* `voice_consent_at` chỉ áp dụng cho giọng nói. Có cần xin đồng ý riêng cho chữ gõ hay không thì hỏi người có chuyên môn trước khi mở công khai.
+
+## D-22. Báo chủ dự án
+
+* Dùng webhook của một kênh Discord **chỉ chủ dự án thấy**, tách khỏi ba kênh chung. Địa chỉ nằm trong biến `OWNER_ALERT_WEBHOOK_URL`.
+* Báo hai việc: không nhắn được cho một người học (`reminder_failed`), và có người học hết gói (`packs_exhausted`).
+* Nội dung chỉ gồm tên hiển thị và lý do. Không có streak, ngày lỡ hay kết quả.
+* Gửi ngoài transaction. Gửi lỗi thì ghi log, không làm hỏng việc đang chạy; event trong database vẫn còn để tra.
+* Cảnh báo khi hệ thống ngừng (NFR-11) vẫn đi qua dịch vụ bên ngoài, không qua webhook này.
+
+## D-23. Bài bổ sung
+
+* Hai bài bổ sung ghi `kind` là `listening` và `speaking` như bài thường, với `cycle_pos` bằng 6. Không có `kind` là `extra`.
+* `slot` của nhiệm vụ vẫn là `extra`. Bài do `pick_extra` chọn được lưu trong `steps_json` lúc tạo nhiệm vụ, nên mở lại không đổi bài.
+
 ---
 
 ## Nhật ký
@@ -211,3 +272,5 @@ Câu Kiểm tra không có audio không cộng vào đâu. Lượt AI không ch�
 * **Jan 1, 2027:** thêm D-12 đến D-15 sau khi kiểm tra chéo 01–04. `NOT_A_MEMBER` không trả link mời nữa (D-03); danh sách xóa giữ 14 ngày (D-08).
 * **Jan 1, 2027:** chốt CloudFly, PostgreSQL tự chạy trên VPS và backup lên R2, thay cho Supabase (D-01, D-08, D-09). Thêm chặng Beta (D-10) và phương án điền khuyết (D-14).
 * **Jan 1, 2027:** thêm D-16 (app mặc định tiếng Anh, có chế độ tiếng Việt). Ôn từ gửi `option_id` thay cho chuỗi (D-05).
+* **Jan 1, 2027:** chủ dự án duyệt D-02 đến D-16 như đề xuất. Thêm D-17 đến D-23 để vá các chỗ tài liệu chưa nói rõ; D-17 và phần công cụ của D-18 đã chốt, còn lại là Đề xuất.
+* **Jan 1, 2027:** chủ dự án duyệt nốt D-18 đến D-23. Không còn mục D nào là Đề xuất.

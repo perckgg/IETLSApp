@@ -29,5 +29,8 @@ backend-rs/target/
 !tsconfig.*.json
 !next.config.json
 !.eslintrc.json
+!packs/**/*.json
+!web/messages/*.json
+!web/public/manifest.json
 ai-chatbot-test-*.json
 client_secret_*.json

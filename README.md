@@ -2,7 +2,7 @@
 
 Web app luyện IELTS mỗi ngày 5–10 phút, có phần Speaking ghi âm được AI góp ý. Giao diện mặc định tiếng Anh, có chế độ tiếng Việt.
 
-**Trạng thái:** đang ở giai đoạn thiết kế, chưa có code.
+**Trạng thái:** mới có khung backend (database, migration, test). Chưa có màn hình nào để dùng.
 
 ## Tài liệu
 
@@ -14,6 +14,22 @@ Web app luyện IELTS mỗi ngày 5–10 phút, có phần Speaking ghi âm đư
 | [03 Content](docs/new_docs/03_content_pedagogy_spec.md) | Học liệu và quy tắc chấm |
 | [04 API & UX](docs/new_docs/04_api_contract_ux_flows.md) | API và luồng màn hình |
 | [Triển khai](DEPLOYMENT_PLAN.md) | VPS, backup, CI/CD, checklist |
+
+## Chạy trên máy dev
+
+Cần [uv](https://docs.astral.sh/uv/) và Kiri (hoặc Docker). Từ thư mục gốc:
+
+```powershell
+kiri compose -f deploy/compose.dev.yml up -d --wait
+cd backend
+copy .env.example .env
+uv sync
+uv run alembic upgrade head
+uv run pytest
+uv run uvicorn quest.api.main:create_app --factory --reload
+```
+
+Mở `http://127.0.0.1:8000/api/health` để kiểm tra.
 
 ## App cũ
 

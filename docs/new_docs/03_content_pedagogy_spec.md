@@ -205,6 +205,10 @@ Ghi chú cho `target_words`:
 
 Ghi chú cho `listening`: `sentence_at` là giây bắt đầu và kết thúc của từng câu phải chép, theo thứ tự trong `answer.sentences` (D-14).
 
+Ghi chú cho bài bổ sung (D-23): một bài `kind` là `listening` và một bài `kind` là `speaking`, đều có `cycle_pos` bằng 6. Định dạng giống bài thường.
+
+Mỗi gói nằm ở `packs/<pack_id>/`, gồm `pack.json` và các file audio (D-18, D-20).
+
 ---
 
 ## 4. Quy tắc kiểm tra tự động (`packs validate`)
@@ -227,6 +231,7 @@ Ghi chú cho `listening`: `sentence_at` là giây bắt đầu và kết thúc c
 | V-14 | `listening` có đúng `sentence_count` câu trong `answer.sentences`; mỗi câu có ít nhất 5 từ sau `tokenize` và không có chữ số. `sentence_at` có cùng số phần tử, tăng dần, không chồng nhau và nằm trong `duration_sec` |
 | V-15 | `options` của câu Kiểm tra không trùng nhau, và `answer.value` là một trong số đó |
 | V-16 | Mọi trường ở mục 1.2 cần hai ngôn ngữ đều có đủ `_en` và `_vi`, không để trống. `meaning_en` không chứa dạng nào của chính từ đó (so bằng `tokenize`) |
+| V-17 | `cycle_pos` 6 có đúng một bài `listening` và một bài `speaking`. `kind` chỉ nhận `intro`, `listening`, `speaking`, `check` (D-23) |
 
 Gói không qua một quy tắc bất kỳ thì không đổi được sang `approved`.
 
@@ -242,7 +247,7 @@ Gói không qua một quy tắc bất kỳ thì không đổi được sang `app
 | **Tự soạn, LLM soạn nháp** | Bài đọc, câu hỏi, kịch bản, đề Writing | Người duyệt kiểm tra từng câu | Không chép đề từ sách bản quyền (Cambridge, Official Guide) |
 | **Audio TTS** | Listening tự soạn | Nhà cung cấp cho phép lưu và phát lại thương mại | Đọc điều khoản trước khi dùng. Chưa dùng `edge-tts`, xem bên dưới |
 
-**`edge-tts`** (D-11, Đề xuất): code cũ có dùng, nhưng chưa rõ điều khoản có cho lưu và phát lại thương mại không. Chưa đọc điều khoản thì không tạo audio bài nghe bằng `edge-tts`, kể cả cho gói thử. Nếu điều khoản không cho phép, chọn nhà cung cấp TTS khác có ghi rõ là được.
+**`edge-tts`** (D-11): code cũ có dùng, nhưng chưa rõ điều khoản có cho lưu và phát lại thương mại không. Chưa đọc điều khoản thì không tạo audio bài nghe bằng `edge-tts`, kể cả cho gói thử. Nếu điều khoản không cho phép, chọn nhà cung cấp TTS khác có ghi rõ là được. Lựa chọn này còn mở, xem Q-08 ở [01, mục 12](01_product_spec.md).
 
 Trên giao diện gọi là **"từ học thuật phổ biến"**, không gọi là "từ tủ IELTS". Không nguồn nào ở trên là danh sách từ của đề thi IELTS.
 
@@ -280,7 +285,7 @@ Mục đích là biết AI chép lời và xét ý đúng tới đâu với **gi
 
 Áp dụng cho ôn từ, nghe chép, Kiểm tra và từ mới (FR-06). Speaking chấm theo [02, mục 5](02_system_architecture.md).
 
-* Các quy tắc này theo D-05, D-06 và D-07 ở [00 Quyết định](00_decisions.md), đang ở trạng thái **Đề xuất**.
+* Các quy tắc này theo D-05, D-06 và D-07 ở [00 Quyết định](00_decisions.md), đều **Đã chốt**.
 * Kết quả cộng vào điểm kỹ năng theo D-15, để chọn bài bổ sung.
 * Chấm hoàn toàn bằng code, không gọi LLM. Kết quả đúng hay sai không ảnh hưởng streak (FR-07).
 * Mọi ví dụ dùng gói ở mục 3. Dữ liệu gửi và nhận ở [04, mục 2.2](04_api_contract_ux_flows.md).
@@ -418,3 +423,4 @@ Từ bấm "Đã biết" vẫn tính là đã giới thiệu, nên các màn Spe
 * Sau khi kiểm tra chéo: thêm `sentence_at` cho bài nghe (D-14, V-14), cách lấy đủ 3 thẻ (D-12) và cách cộng điểm kỹ năng (D-15).
 * Theo tài liệu 05: thêm phương án điền khuyết nếu ngày Listening quá 10 phút (mục 8.2).
 * Hai ngôn ngữ (D-16): `schema_version` lên 4, thêm bản `_en` cho nghĩa, tên màn, vai, gợi ý và lời giải thích; thêm V-16.
+* Chủ dự án duyệt D-05, D-06, D-07, D-11 và D-14. Ghi rõ cách khai báo bài bổ sung (D-23, V-17) và nơi đặt gói. `schema_version` vẫn là 4, vì chưa có gói nào được soạn.

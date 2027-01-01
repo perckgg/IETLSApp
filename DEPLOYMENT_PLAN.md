@@ -4,9 +4,9 @@ Cập nhật Jan 1, 2027 (bản 2) · @Khang Hoang
 
 Bộ tài liệu: [00 Quyết định](docs/new_docs/00_decisions.md) · [01 Product](docs/new_docs/01_product_spec.md) · [02 Architecture](docs/new_docs/02_system_architecture.md) · [03 Content](docs/new_docs/03_content_pedagogy_spec.md) · [04 API & UX](docs/new_docs/04_api_contract_ux_flows.md) · **Triển khai** (file này)
 
-Kế hoạch này theo D-09. **Đã chốt:** VPS CloudFly, PostgreSQL chạy trên VPS, backup lên Cloudflare R2, và việc dùng Discord ở D-03. Cách làm cụ thể vẫn là **Đề xuất**.
+Kế hoạch này theo D-03, D-08 và D-09, cùng phần audio (D-20) và webhook báo chủ dự án (D-22), đều **Đã chốt**. Các con số về cỡ máy và bộ nhớ là ước lượng, chỉnh theo số đo.
 
-> **Chưa có gì để chạy.** Repo **chưa có** file compose cho production, `Caddyfile`, và workflow GitHub Actions cho sản phẩm mới. Code của sản phẩm mới cũng chưa có. Code app Reading cũ đã gỡ, còn ở tag `legacy-reading-coach`. Việc viết các file đó thuộc T-19 (staging), T-05 (CI) và T-21 (production) ở [01, mục 10](docs/new_docs/01_product_spec.md).
+> **Chưa có gì để chạy.** Repo mới có khung `backend/`, compose cho máy dev (`deploy/compose.dev.yml`) và workflow chạy test (`.github/workflows/ci.yml`). **Chưa có** file compose cho staging và production, `Caddyfile`, và workflow build, deploy. Code app Reading cũ đã gỡ, còn ở tag `legacy-reading-coach`. Việc viết các file đó thuộc T-19 (staging) và T-21 (production) ở [01, mục 10](docs/new_docs/01_product_spec.md).
 
 ---
 
@@ -32,7 +32,7 @@ Kế hoạch này theo D-09. **Đã chốt:** VPS CloudFly, PostgreSQL chạy tr
 * **Caddy** lo HTTPS và là cửa vào duy nhất. Web và API chung một tên miền nên không cần CORS.
 * **api** và **scheduler** dùng chung một image, khác lệnh chạy. Chỉ hai tiến trình này nối database và Discord; `web` thì không.
 * **db** là `postgres:17-alpine`, dữ liệu nằm trong volume riêng, không mở cổng ra ngoài.
-* **Audio bài nghe** nằm trong một thư mục trên VPS, gắn chỉ đọc vào `api`.
+* **Audio bài nghe** và `pack.json` nằm trong Git và được đóng vào image của `api` (D-20), nên không phải chép tay lên VPS. Duyệt gói bằng `packs approve`, chạy trong container `api` của từng môi trường.
 * Chi tiết từng tiến trình ở [02, mục 1](docs/new_docs/02_system_architecture.md).
 
 **Vì sao bỏ Vercel, Railway và Render:** web và API ở hai nơi thì phải lo CORS và hai hệ cấu hình, trong khi `scheduler` cần một tiến trình chạy liên tục. Gói Hobby của Vercel [chỉ cho mục đích cá nhân, phi thương mại](https://vercel.com/legal/terms), còn sản phẩm này dự định thu phí ở v1.
@@ -79,10 +79,11 @@ Kế hoạch này theo D-09. **Đã chốt:** VPS CloudFly, PostgreSQL chạy tr
 3. Khai báo hai địa chỉ OAuth2 redirect: `https://staging.<ten-mien>/auth/callback` (làm ở T-19) và `https://<ten-mien>/auth/callback` (làm ở T-21).
 4. Tạo link mời có giới hạn số lượt và thời hạn, và tắt quyền tạo link mời của thành viên thường. Ở v0, ai vào được server là vào được app.
 5. Bật xác thực hai lớp cho tài khoản Discord của chủ dự án.
+6. Tạo thêm một kênh riêng chỉ chủ dự án thấy, và một webhook cho kênh đó, để nhận báo lỗi nhắn tin (D-22).
 
 ### 2.4. Máy dev
 
-Máy dev chỉ cần container `postgres:17-alpine`, chạy bằng kiri (`kiri compose ...`). Không build image production trên máy dev; việc đó của GitHub Actions.
+Máy dev chỉ cần container `postgres:17-alpine`, chạy bằng kiri: `kiri compose -f deploy/compose.dev.yml up -d --wait`. Không build image production trên máy dev; việc đó của GitHub Actions.
 
 ---
 
@@ -108,6 +109,7 @@ DISCORD_CLIENT_ID=<id-ung-dung>
 DISCORD_CLIENT_SECRET=<client-secret>
 DISCORD_BOT_TOKEN=<token-cua-bot>
 DISCORD_GUILD_ID=<id-server>
+OWNER_ALERT_WEBHOOK_URL=<webhook-cua-kenh-rieng>
 
 BACKUP_BUCKET=<ten-bucket>
 BACKUP_ENDPOINT=<url-s3-cua-kho>
@@ -122,8 +124,8 @@ BACKUP_HEARTBEAT_URL=<url>
 
 | Nơi dùng | Biến được nhận |
 | --- | --- |
-| `api` | `DATABASE_URL`, `JWT_SECRET`, `GEMINI_*`, `PUBLIC_BASE_URL`, `DISCORD_*`, và khóa ghi vào danh sách xóa ở kho backup |
-| `scheduler` | `DATABASE_URL`, `DISCORD_BOT_TOKEN`, `PUBLIC_BASE_URL`, `SCHEDULER_HEARTBEAT_URL` |
+| `api` | `APP_ENV`, `IMAGE_TAG` (trả về ở `/api/health`), `OWNER_ALERT_WEBHOOK_URL`, `DATABASE_URL`, `JWT_SECRET`, `GEMINI_*`, `PUBLIC_BASE_URL`, `DISCORD_*`, và khóa ghi vào danh sách xóa ở kho backup |
+| `scheduler` | `APP_ENV`, `OWNER_ALERT_WEBHOOK_URL`, `DATABASE_URL`, `DISCORD_BOT_TOKEN`, `PUBLIC_BASE_URL`, `SCHEDULER_HEARTBEAT_URL` |
 | `web` | Không nhận khóa nào. Gọi API bằng đường dẫn `/api/v1` trên cùng tên miền |
 | `db` | `POSTGRES_PASSWORD` |
 | Cron trên VPS | `DATABASE_URL`, `BACKUP_*`, `API_HEARTBEAT_URL` |
@@ -239,7 +241,7 @@ Người canh phải nằm ngoài VPS, vì VPS chết thì không tự báo đư
 | Backup | Script backup, sau khi tải lên xong | 7 giờ không có tín hiệu |
 
 * Nhận cảnh báo qua **email**, có thể thêm Discord. Chỉ dùng Discord thì Discord lỗi là mất luôn cảnh báo.
-* Không nhắn được cho một người học (`reminder_failed`) thì báo chủ dự án ngay, vì người đó không nhận được lời nhắc nào và làm sai lệch M1, M2.
+* Không nhắn được cho một người học (`reminder_failed`) thì báo chủ dự án ngay qua webhook (D-22), vì người đó không nhận được lời nhắc nào và làm sai lệch M1, M2.
 * `/api/health` chỉ đọc thử database, không gọi Gemini, để không tốn tiền và không báo giả khi AI chậm.
 * Docker khởi động lại container bị thoát, nhưng không tự khởi động lại container còn chạy mà bị treo. Vì vậy vẫn cần tín hiệu ở trên.
 
@@ -316,3 +318,5 @@ Giá xem ngày 1/1/2027, chưa gồm thuế. Phần AI và số người học l
 * Thêm staging, CI/CD, migration chạy được với bản trước, theo dõi, chi phí có nguồn và checklist.
 * Đăng nhập và nhắc học qua Discord (D-03). Backup mã hóa, lưu ngoài VPS, kèm danh sách yêu cầu xóa và cách diễn tập khôi phục (D-08).
 * Theo tài liệu 05: VPS CloudFly, PostgreSQL chạy trên VPS thay Supabase, backup mỗi 6 giờ lên R2, thêm swap, chặng Beta và bài đo giờ cao điểm.
+* Chủ dự án duyệt D-03, D-08 và D-09. Audio đóng vào image của `api` (D-20); thêm webhook báo chủ dự án (D-22); `api` nhận thêm `APP_ENV` và `IMAGE_TAG`.
+* T-05: có compose cho máy dev và CI chạy test. Bước build thử frontend thêm vào CI khi có `web/`.
