@@ -18,7 +18,7 @@ Sản phẩm đi theo hai giai đoạn:
 
 ### Bảng quyết định
 
-Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). Hai file nói khác nhau thì file 00 đúng. Hiện đã chốt D-01, việc dùng Discord ở D-03, CloudFly, PostgreSQL trên VPS, backup lên R2 ở D-09, và nguyên tắc ngôn ngữ ở D-16. Cách làm của D-03, D-09, D-16 và các mã D còn lại vẫn là Đề xuất, chờ duyệt ở T-01.
+Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). Hai file nói khác nhau thì file 00 đúng. D-01 đến D-23 đều Đã chốt.
 
 | Quyết định | Nội dung | Giai đoạn | Trạng thái |
 | --- | --- | --- | --- |
@@ -27,14 +27,14 @@ Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). Hai file nói khác 
 | Lớp vỏ Hệ thống | v0: lời thoại, Lá chắn Bảo hộ, Tái đồng bộ. v1: Bảng trạng thái, Rank E–S | v0 / v1 | Đã chốt |
 | Mũi nhọn Speaking | Ghi âm theo lượt, AI góp ý, không dùng Realtime Voice | v0 | Đã chốt |
 | Kỳ thi | Chỉ IELTS | v0 | Đã chốt |
-| Điều kiện giữ streak | **Nộp hợp lệ** là giữ streak. **Đạt** chỉ để qua ải | v0 | Đề xuất |
+| Điều kiện giữ streak | **Nộp hợp lệ** là giữ streak. **Đạt** chỉ để qua ải | v0 | Đã chốt |
 | Database | PostgreSQL ngay từ v0, không dùng SQLite (D-01) | v0 | Đã chốt |
-| Nơi chạy thật | Một VPS CloudFly chạy Docker Compose, gồm cả PostgreSQL; backup lên Cloudflare R2 (D-09) | v0 | Nơi chạy, database và R2: Đã chốt. Cách làm: Đề xuất |
-| Đăng nhập | Vào server Discord bằng link mời, rồi đăng nhập app bằng Discord. Chỉ thành viên server đăng nhập được (D-03) | v0 | Kênh Discord: Đã chốt. Cách làm: Đề xuất |
-| Kênh nhắc học | Bot Discord nhắn riêng, kèm link mở thẳng nhiệm vụ (D-03). Web Push để v1 | v0 | Kênh Discord: Đã chốt. Cách làm: Đề xuất |
-| Ngôn ngữ | App mặc định tiếng Anh, có chế độ tiếng Việt. Bài đọc, audio và đề Speaking luôn là tiếng Anh (D-16) | v0 | Nguyên tắc: Đã chốt. Cách làm: Đề xuất |
-| Gợi ý khi nói | Bấm mới hiện, theo ngôn ngữ đang chọn | v0 | Đề xuất |
-| Thứ tự mở | Thử kín 3–5 người, đạt cổng G0 và G1; rồi Beta 20–30 người; rồi mới mở đăng ký công khai (D-10) | v0 / v1 | Đề xuất |
+| Nơi chạy thật | Một VPS CloudFly chạy Docker Compose, gồm cả PostgreSQL; backup lên Cloudflare R2 (D-09) | v0 | Đã chốt |
+| Đăng nhập | Vào server Discord bằng link mời, rồi đăng nhập app bằng Discord. Chỉ thành viên server đăng nhập được (D-03) | v0 | Đã chốt |
+| Kênh nhắc học | Bot Discord nhắn riêng, kèm link mở thẳng nhiệm vụ (D-03). Web Push để v1 | v0 | Đã chốt |
+| Ngôn ngữ | App mặc định tiếng Anh, có chế độ tiếng Việt. Bài đọc, audio và đề Speaking luôn là tiếng Anh (D-16) | v0 | Đã chốt |
+| Gợi ý khi nói | Bấm mới hiện, theo ngôn ngữ đang chọn | v0 | Đã chốt |
+| Thứ tự mở | Thử kín 3–5 người, đạt cổng G0 và G1; rồi Beta 20–30 người; rồi mới mở đăng ký công khai (D-10) | v0 / v1 | Đã chốt |
 | Mô hình kiếm tiền | Hybrid Freemium | v1 | **Giả thuyết** |
 
 ---
@@ -235,7 +235,7 @@ Chưa có bằng chứng người dùng sẽ trả tiền khi đã có chatbot m
 ### US-07. Được nhắc đúng lúc (v0)
 
 * **Given** đến giờ đã chọn, **then** bot Discord nhắn riêng lời nhắc kèm link mở thẳng nhiệm vụ.
-* **Given** sau 3 giờ chưa bắt đầu, **then** nhắc thêm đúng 1 lần, kèm thói quen đã chọn.
+* **Given** sau 3 giờ chưa nộp bước nào (D-19), **then** nhắc thêm đúng 1 lần, kèm thói quen đã chọn.
 * **Given** người học đã tắt tin nhắn riêng hoặc rời server, **when** bot không gửi được, **then** app hiện hướng dẫn bật lại và chủ dự án được báo. Nhiệm vụ hôm đó vẫn mở được trong app.
 * **Given** server có kênh chung, **then** không tin nào của hệ thống ở đó nêu streak, ngày lỡ hay kết quả của một người học.
 
@@ -244,6 +244,7 @@ Chưa có bằng chứng người dùng sẽ trả tiền khi đã có chatbot m
 * **Given** lần đầu ghi âm, **then** phải đồng ý với thông báo rằng giọng nói được gửi tới Google Gemini để phân tích và không lưu file.
 * **Given** màn hình xin đồng ý, quyền riêng tư hoặc xóa tài khoản, **then** có nút đổi ngôn ngữ ngay trên đầu.
 * **Given** không đồng ý, **then** vẫn học được bằng cách gõ.
+* **Given** chọn gõ, **then** thấy ngay dưới ô gõ rằng câu trả lời cũng được gửi tới Google Gemini để chấm (D-21).
 * **Given** yêu cầu xóa, **then** dữ liệu cá nhân trong database đang chạy bị xóa trong 24 giờ. Bản sao trong backup không xóa riêng được, mà tự hết hạn trong tối đa 7 ngày tiếp theo.
 * **Given** đang đọc thông báo quyền riêng tư hoặc màn hình xóa, **then** thấy rõ cả hai mốc trên, và biết rằng việc xóa không gồm dữ liệu đã gửi cho Google và các lời nhắc cũ trong Discord.
 
@@ -355,31 +356,31 @@ Ngưỡng phải chốt trước khi chạy và không đổi sau khi thấy k�
 
 ## 10. Kế hoạch task
 
-Làm theo thứ tự trong danh sách. Mã task giữ nguyên qua các bản, nên task mới mang số lớn dù đứng trước.
+Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với Pha 0, vì nó không phụ thuộc kết quả ở đó. Mã task giữ nguyên qua các bản, nên task mới mang số lớn dù đứng trước.
 
 ### Pha 0. Gỡ rủi ro, chưa xây app
 
-- [ ] **T-01.** Duyệt các mục còn Đề xuất ở mục 1 và ở [00](00_decisions.md), cùng câu hỏi mở ở mục 12.
+- [ ] **T-01.** Duyệt các mục còn Đề xuất ở mục 1 và ở [00](00_decisions.md), cùng câu hỏi mở ở mục 12. Ngày 1/1/2027 đã duyệt toàn bộ mục 1 và D-02 đến D-23. Còn lại: câu hỏi mở ở mục 12.
 - [ ] **T-19.** Tạo VPS CloudFly, mua tên miền, dựng staging có HTTPS ở tên miền phụ (D-09). Tạo server Discord, ứng dụng Discord, bot, và khai báo redirect OAuth cho staging (D-03). Làm trước T-02, vì trình duyệt trên điện thoại chỉ cho ghi âm ở trang HTTPS. Xong khi một trang thử mở được bằng HTTPS trên iPhone và Android thật.
 - [ ] **T-02.** Thử kỹ thuật S-01 đến S-04 (02, mục 8) trên staging. Xong khi có số đo độ trễ thật, và trên cả iPhone lẫn Android đã thử đủ ba bước: mở link từ app Discord, đăng nhập, ghi âm. (NFR-03, NFR-06)
-- [ ] **T-03.** Soạn gói chủ đề 1 và tự làm hết 7 nhiệm vụ bằng tay. Bấm giờ trên điện thoại, với ít nhất một người chưa biết đáp án. Xong khi không nhiệm vụ nào quá 10 phút; ngày Listening vượt thì đổi sang điền khuyết (D-14). (FR-03, FR-05)
+- [ ] **T-03.** Soạn gói chủ đề 1 và tự làm hết 7 nhiệm vụ bằng tay. Bấm giờ trên điện thoại, với ít nhất một người chưa biết đáp án. Xong khi không nhiệm vụ nào quá 10 phút; ngày Listening vượt thì đổi sang điền khuyết (D-14). Cần có câu trả lời cho Q-08 để làm audio. (FR-03, FR-05)
 - [ ] **T-04.** Thu và gắn nhãn bộ mẫu Speaking, chạy cổng G0. (FR-08)
 
 ### Pha 1. Lõi nghiệp vụ
 
 - [x] **T-20.** Gắn tag `legacy-reading-coach` cho bản cũ, đẩy tag lên remote, rồi xóa code app cũ (Rust gateway, FastAPI, Next.js, schema Supabase) khỏi nhánh chính. Chỉ xóa code; dữ liệu cũ chờ Q-07. Xong khi lấy lại được bản cũ từ tag.
-- [ ] **T-05.** Khung repo mới, PostgreSQL, schema, migration bằng Alembic, event log, ledger, CI chạy test trên PostgreSQL thật. Xong khi CI dựng được database trống từ migration. (FR-19, NFR-02, NFR-08, NFR-09)
+- [ ] **T-05.** Khung repo mới, PostgreSQL, schema, migration bằng Alembic, event log, ledger, CI chạy test trên PostgreSQL thật. Theo D-18 và D-19. Xong khi CI dựng được database trống từ migration. Ngày 1/1/2027: đã viết và chạy đạt trên máy dev, chờ CI chạy lần đầu trên GitHub. (FR-19, NFR-02, NFR-08, NFR-09)
 - [ ] **T-06.** Chọn nhiệm vụ, hoàn thành, chốt ngày, Lá chắn, Tái đồng bộ. (FR-02, FR-04, FR-12, FR-13, NFR-01, NFR-02)
-- [ ] **T-07.** FSRS và giới hạn 3 từ. (FR-03, FR-14)
+- [ ] **T-07.** FSRS, hạn ôn theo ngày (D-17) và giới hạn 3 từ. (FR-03, FR-14)
 - [ ] **T-08.** Chấm Listening có dung sai (D-06), Kiểm tra, ôn từ 4 lựa chọn (D-05). (FR-06)
 - [ ] **T-09.** Lệnh kiểm tra và duyệt gói. (FR-05, FR-18)
 
 ### Pha 2. App
 
 - [ ] **T-10.** Đăng nhập bằng Discord (OAuth), chặn người ngoài server, đăng nhập lại khi phiên hết hạn, cài đặt ban đầu, tạm dừng, đổi giọng giao diện, đổi ngôn ngữ. (FR-01, FR-20, FR-21, FR-22, NFR-12)
-- [ ] **T-11.** Màn hình nhiệm vụ hằng ngày trên mobile. (FR-02, FR-03, FR-07)
-- [ ] **T-12.** Ghi âm, gửi lại, gõ thay vì nói, xin đồng ý. (FR-08, FR-09, FR-10, FR-11, FR-16, NFR-03, NFR-05)
-- [ ] **T-13.** Bot Discord nhắn riêng: gửi thử lúc cài đặt, nhắc đúng giờ, nhắc lại một lần, xử lý khi không gửi được, theo ngôn ngữ người học. (FR-01, FR-15, FR-22, NFR-04)
+- [ ] **T-11.** Màn hình nhiệm vụ hằng ngày trên mobile, gồm phát audio bài nghe (D-20). (FR-02, FR-03, FR-07)
+- [ ] **T-12.** Ghi âm, gửi lại, gõ thay vì nói (D-21), xin đồng ý. (FR-08, FR-09, FR-10, FR-11, FR-16, NFR-03, NFR-05)
+- [ ] **T-13.** Bot Discord nhắn riêng: gửi thử lúc cài đặt, nhắc đúng giờ, nhắc lại một lần, xử lý khi không gửi được và báo chủ dự án (D-22), theo ngôn ngữ người học. (FR-01, FR-15, FR-22, NFR-04)
 - [ ] **T-14.** Xuất và xóa dữ liệu, thông báo quyền riêng tư ghi rõ mốc 24 giờ và 7 ngày. (FR-17, NFR-07)
 - [ ] **T-15.** Giả lập 14 ngày từ đầu đến cuối bằng đồng hồ giả, tính được M1–M4 từ event log. (FR-19)
 
@@ -420,6 +421,7 @@ Làm theo thứ tự trong danh sách. Mã task giữ nguyên qua các bản, n�
 - [ ] **Q-05.** Mức giá Pro để kiểm chứng ở v1.
 - [ ] **Q-06.** Dùng tên miền nào? VPS đã chốt CloudFly (D-09). T-19 chờ câu này, và T-02 chờ T-19.
 - [ ] **Q-07.** Dữ liệu trong database Supabase cũ cần giữ, xuất ra hay xóa? App cũ không còn ai dùng (chủ dự án xác nhận ngày 1/1/2027).
+- [ ] **Q-08.** Dùng nhà cung cấp TTS nào cho audio bài nghe (D-11)? Điều khoản phải cho lưu và phát lại thương mại. T-03 chờ câu này.
 
 ---
 
@@ -439,6 +441,8 @@ Làm theo thứ tự trong danh sách. Mã task giữ nguyên qua các bản, n�
 * Theo tài liệu 05 (CloudFly): chốt VPS CloudFly, PostgreSQL trên VPS và backup lên R2; thêm chặng Beta (D-10) và phương án điền khuyết ở T-03.
 * App mặc định tiếng Anh, có chế độ tiếng Việt (D-16): thêm mục 5.5, FR-22, NFR-12.
 * Gỡ code app cũ khỏi nhánh chính (T-20).
+* Chủ dự án duyệt D-02 đến D-16. Thêm D-17 đến D-23 vào các task liên quan; lời nhắc lần hai xét việc chưa nộp bước nào (US-07); nói rõ câu trả lời gõ cũng gửi tới Gemini (US-08); thêm Q-08.
+* Chủ dự án duyệt nốt mục 1 (gồm điều kiện giữ streak và gợi ý khi nói) và D-18 đến D-23; cho làm T-05 song song Pha 0.
 * Ngưỡng ở mục 9 không đổi.
 
 **Bản 2 (Jan 1, 2027)**
