@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from quest import calendar, core
+from quest import calendar, core, srs
 from quest.core import CYCLE, State, choose_slot, pick_extra, words_hit
 from quest.enums import Slot
 
@@ -142,7 +142,7 @@ def test_target_words_are_found_in_any_punctuation(transcript: str, hit: set[str
 
 @pytest.mark.req("NFR-01")
 def test_the_core_imports_no_http_or_database_code() -> None:
-    for module in (core, calendar):
+    for module in (core, calendar, srs):
         assert module.__file__ is not None
         tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
         roots = set()
@@ -152,7 +152,7 @@ def test_the_core_imports_no_http_or_database_code() -> None:
             elif isinstance(node, ast.ImportFrom):
                 roots.add(node.module or "")
         allowed = {name for name in roots if name.split(".")[0] in sys.stdlib_module_names}
-        assert roots - allowed <= {"quest.enums"}
+        assert roots - allowed <= {"quest.enums", "fsrs", "fsrs.card"}
 
 
 VN = "Asia/Ho_Chi_Minh"

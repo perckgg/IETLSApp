@@ -38,6 +38,7 @@ from quest.models import (
     User,
     WordCard,
 )
+from quest.vocab import add_words, record_reviews, words_to_review
 
 VN = "Asia/Ho_Chi_Minh"
 MONDAY = date(2027, 1, 4)
@@ -278,6 +279,43 @@ def test_finishing_the_last_pack_is_recorded_once_then_only_review_is_given(
     quest = learner.finish(at(1, 9))
     assert (quest.slot, quest.pack_id) == (Slot.REVIEW, None)
     assert len(learner.events("packs_exhausted")) == 1
+
+
+# --- Ôn từ trong nhiệm vụ
+
+
+@pytest.mark.req("FR-03")
+def test_two_weeks_of_quests_review_exactly_the_words_that_are_due(learner: Learner) -> None:
+    """Real FSRS dates, learning at 20:20 while quests are created at 20:00."""
+    new_words = [3, 2, 3, 2, 2, 0, 0] * 2
+    reviewed_days = 0
+
+    def build(session: Session, user_id: UUID, plan: QuestPlan) -> list[Step]:
+        words = words_to_review(session, user_id, plan)
+        return [*([{"kind": "review", "words": words}] if words else []), {"kind": "challenge"}]
+
+    for day, count in enumerate(new_words):
+        today = MONDAY + timedelta(days=day)
+        with learner.sessions() as session:
+            cards = session.scalars(select(WordCard).where(WordCard.user_id == learner.id)).all()
+        due = [card for card in cards if card.due_at.astimezone(ZoneInfo(VN)).date() <= today]
+        due.sort(key=lambda card: (card.due_at, card.lemma))
+        with learner.sessions.begin() as session:
+            quest = run_schedule(session, learner.id, at(day, 20), build)
+        assert quest is not None and isinstance(quest.steps_json, list)
+        words = quest.steps_json[0].get("words", [])
+        assert words == [card.lemma for card in due[:3]]
+        reviewed_days += bool(words)
+        now = at(day, 20, 20)
+        for step in range(len(quest.steps_json)):
+            with learner.sessions.begin() as session:
+                advance_step(session, learner.id, quest.id, step, now)
+                if step == 0:
+                    answers = {word: (day + n) % 3 > 0 for n, word in enumerate(words)}
+                    record_reviews(session, learner.id, answers, now)
+                    fresh = {f"d{day:02}-{n}": n == 0 for n in range(count)}
+                    add_words(session, learner.id, fresh, now)
+    assert reviewed_days == 12  # từ ngày thứ ba trở đi
 
 
 # --- Chốt ngày, Lá chắn, Tái đồng bộ

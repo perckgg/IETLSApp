@@ -256,6 +256,8 @@ def words_hit(transcript: str, forms: Mapping[str, Iterable[str]]) -> set[str]:
 1. **Một gói là 7 nhiệm vụ**, xong thì sang gói kế tiếp ngay hôm sau, không chờ thứ Hai. Với 14 ngày, hai gói luôn đủ, dù người học lỡ ngày nào.
 2. **Bài bổ sung:** gọi `pick_extra` để chọn Listening hoặc Speaking. Mỗi gói có sẵn một bài cho mỗi loại.
 3. **Hết gói:** giao nhiệm vụ chỉ ôn từ và báo cho chủ dự án (D-22). Ngày chỉ ôn từ và ngày Tái đồng bộ lấy đủ 3 thẻ, thiếu thẻ đến hạn thì lấy thẻ sắp đến hạn nhất (D-12).
+   * Code ở `backend/src/quest/srs.py` (lịch FSRS, hàm thuần) và `vocab.py` (chọn từ, ghi kết quả). Câu truy vấn chỉ lấy tối đa 3 dòng và không bao giờ đếm số từ quá hạn, nên không có con số nào để lộ ra (FR-14).
+   * Học lại một từ đã có thẻ thì giữ nguyên lịch cũ.
 4. **Giao bài:** scheduler tạo nhiệm vụ lúc `send_time`, trễ quá 3 giờ thì không tạo nữa (D-13). Nếu người học mở app khi chưa có nhiệm vụ, `GET /daily/today` tạo luôn. Bên nào tạo cũng theo đúng ba bước:
    1. Chốt hết các ngày trước đã quá 00:30 mà chưa chốt, vì `choose_slot` cần trạng thái đã chốt.
    2. `INSERT ... ON CONFLICT (user_id, local_date) DO NOTHING`.
@@ -498,3 +500,4 @@ Ba ràng buộc từ file này mà bản triển khai phải giữ:
 * Chủ dự án duyệt D-02 đến D-16. Thêm mục 3.3 (danh sách event), hạn ôn theo ngày, cách xử lý câu trả lời gõ, hai trường hợp biên mới (D-17 đến D-23); `packs` có người duyệt và thời điểm duyệt; bỏ `kind` là `extra`.
 * T-05: ghi rõ kiểu ID, trạng thái của ledger và những gì còn lại khi xóa người học (mục 3.1); ba mẫu ở mục 4.4 đã có code và test.
 * T-06: lõi nhiệm vụ đã có code và test. Thêm `closes_at`; ghi rõ cách chốt ngày không có nhiệm vụ, ngày tạm dừng và khi đổi múi giờ (mục 4.2, 4.3).
+* T-07: lịch ôn FSRS và chọn tối đa 3 từ đã có code và test (mục 4.2).

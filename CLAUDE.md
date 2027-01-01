@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 "Nhiệm vụ Hệ thống": a mobile-first web app for a 5–10 minute daily IELTS habit, with vocabulary review, listening dictation and recorded Speaking turns graded by Gemini.
 
-Only part of the backend exists so far (`backend/`, T-05 and T-06): schema, migrations, event log, AI ledger, health endpoint, and the daily quest rules. There is no scheduler process, no quest endpoint and no `web/` yet. The previous app (IELTS Reading Coach) was removed from `main`; its last version is at the tag `legacy-reading-coach`. The files directly in `docs/` (outside `docs/new_docs/`) describe that old app: do not follow them.
+Only part of the backend exists so far (`backend/`, T-05 to T-07): schema, migrations, event log, AI ledger, health endpoint, the daily quest rules and the word review schedule. There is no scheduler process, no quest endpoint and no `web/` yet. The previous app (IELTS Reading Coach) was removed from `main`; its last version is at the tag `legacy-reading-coach`. The files directly in `docs/` (outside `docs/new_docs/`) describe that old app: do not follow them.
 
 ## Docs
 
@@ -28,8 +28,9 @@ Only part of the backend exists so far (`backend/`, T-05 and T-06): schema, migr
 **Stack:** Python 3.12 with FastAPI, SQLAlchemy 2.0, Alembic, `uv`, `ruff` (D-18); PostgreSQL 17; Next.js, Tailwind and PWA; `fsrs`; `ffmpeg`.
 
 **Business core**
-- Pure functions, with no HTTP or database access, tested with a fake clock. They live in `quest/core.py` and `quest/calendar.py`, and must match 02 section 4.1.
+- Pure functions, with no HTTP or database access, tested with a fake clock. They live in `quest/core.py`, which must match 02 section 4.1, `quest/calendar.py` and `quest/srs.py`.
 - `quest/daily.py` joins the core to the database: `open_quest` (API), `run_schedule` (scheduler), `advance_step`. Use these, and do not touch `learner_states` elsewhere.
+- `quest/vocab.py` picks the words to review and updates `word_cards`. Never query how many words are overdue (FR-14).
 - Code decides tasks, streaks, shields and target-word counts. The LLM only transcribes, checks ideas with quoted evidence and gives one suggestion. Never send it the target words.
 - A valid submission keeps the streak. Passing or failing, or an AI error, never affects it.
 
