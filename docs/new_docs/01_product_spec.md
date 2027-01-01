@@ -370,7 +370,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 
 - [x] **T-20.** Gắn tag `legacy-reading-coach` cho bản cũ, đẩy tag lên remote, rồi xóa code app cũ (Rust gateway, FastAPI, Next.js, schema Supabase) khỏi nhánh chính. Chỉ xóa code; dữ liệu cũ chờ Q-07. Xong khi lấy lại được bản cũ từ tag.
 - [x] **T-05.** Khung repo mới, PostgreSQL, schema, migration bằng Alembic, event log, ledger, CI chạy test trên PostgreSQL thật. Theo D-18 và D-19. Xong khi CI dựng được database trống từ migration. Xong ngày 1/1/2027: CI trên GitHub đạt ngay lần chạy đầu. (FR-19, NFR-02, NFR-08, NFR-09)
-- [ ] **T-06.** Chọn nhiệm vụ, hoàn thành, chốt ngày, Lá chắn, Tái đồng bộ. (FR-02, FR-04, FR-12, FR-13, NFR-01, NFR-02)
+- [x] **T-06.** Chọn nhiệm vụ, hoàn thành, chốt ngày, Lá chắn, Tái đồng bộ. (FR-02, FR-04, FR-12, FR-13, NFR-01, NFR-02)
 - [ ] **T-07.** FSRS, hạn ôn theo ngày (D-17) và giới hạn 3 từ. (FR-03, FR-14)
 - [ ] **T-08.** Chấm Listening có dung sai (D-06), Kiểm tra, ôn từ 4 lựa chọn (D-05). (FR-06)
 - [ ] **T-09.** Lệnh kiểm tra và duyệt gói. (FR-05, FR-18)
@@ -380,7 +380,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 - [ ] **T-10.** Đăng nhập bằng Discord (OAuth), chặn người ngoài server, đăng nhập lại khi phiên hết hạn, cài đặt ban đầu, tạm dừng, đổi giọng giao diện, đổi ngôn ngữ. (FR-01, FR-20, FR-21, FR-22, NFR-12)
 - [ ] **T-11.** Màn hình nhiệm vụ hằng ngày trên mobile, gồm phát audio bài nghe (D-20). (FR-02, FR-03, FR-07)
 - [ ] **T-12.** Ghi âm, gửi lại, gõ thay vì nói (D-21), xin đồng ý. (FR-08, FR-09, FR-10, FR-11, FR-16, NFR-03, NFR-05)
-- [ ] **T-13.** Bot Discord nhắn riêng: gửi thử lúc cài đặt, nhắc đúng giờ, nhắc lại một lần, xử lý khi không gửi được và báo chủ dự án (D-22), theo ngôn ngữ người học. (FR-01, FR-15, FR-22, NFR-04)
+- [ ] **T-13.** Tiến trình `scheduler` (mỗi vòng gọi `run_schedule` của T-06 cho từng người học) và bot Discord nhắn riêng: gửi thử lúc cài đặt, nhắc đúng giờ, nhắc lại một lần, xử lý khi không gửi được và báo chủ dự án (D-22), theo ngôn ngữ người học. (FR-01, FR-15, FR-22, NFR-04)
 - [ ] **T-14.** Xuất và xóa dữ liệu, thông báo quyền riêng tư ghi rõ mốc 24 giờ và 7 ngày. (FR-17, NFR-07)
 - [ ] **T-15.** Giả lập 14 ngày từ đầu đến cuối bằng đồng hồ giả, tính được M1–M4 từ event log. (FR-19)
 
@@ -442,7 +442,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 * App mặc định tiếng Anh, có chế độ tiếng Việt (D-16): thêm mục 5.5, FR-22, NFR-12.
 * Gỡ code app cũ khỏi nhánh chính (T-20).
 * Chủ dự án duyệt D-02 đến D-16. Thêm D-17 đến D-23 vào các task liên quan; lời nhắc lần hai xét việc chưa nộp bước nào (US-07); nói rõ câu trả lời gõ cũng gửi tới Gemini (US-08); thêm Q-08.
-* Chủ dự án duyệt nốt mục 1 (gồm điều kiện giữ streak và gợi ý khi nói) và D-18 đến D-23; cho làm T-05 song song Pha 0. T-05 đã xong.
+* Chủ dự án duyệt nốt mục 1 (gồm điều kiện giữ streak và gợi ý khi nói) và D-18 đến D-23; cho làm T-05 song song Pha 0. T-05 và T-06 đã xong; T-13 ghi rõ gồm cả vòng lặp của `scheduler`.
 * Ngưỡng ở mục 9 không đổi.
 
 **Bản 2 (Jan 1, 2027)**

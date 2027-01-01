@@ -218,6 +218,8 @@ class DailyAssignment(Base):
     sent_at: Mapped[datetime | None]
     reminded_at: Mapped[datetime | None]
     started_at: Mapped[datetime | None]
+    # Fixed when the quest is created, so a new time zone only affects later quests.
+    closes_at: Mapped[datetime]
     done_at: Mapped[datetime | None]
 
 

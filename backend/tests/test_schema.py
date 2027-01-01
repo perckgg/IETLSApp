@@ -88,7 +88,11 @@ def test_deleting_a_learner_removes_personal_data_and_keeps_anonymous_cost(
     user_id = new_learner()
     with sessions.begin() as session:
         assignment = DailyAssignment(
-            user_id=user_id, local_date=date(2027, 1, 4), slot=Slot.SPEAKING, steps_json=[]
+            user_id=user_id,
+            local_date=date(2027, 1, 4),
+            slot=Slot.SPEAKING,
+            steps_json=[],
+            closes_at=NOW,
         )
         session.add(assignment)
         session.flush()

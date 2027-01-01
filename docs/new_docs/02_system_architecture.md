@@ -85,7 +85,7 @@ v1 thêm: Object Storage (R2/S3) · Web Push · Cổng thanh toán
 | `packs` | `id`, `order`, `topic`, `title`, `source_url`, `license`, `credit`, `status`, `approved_by`, `approved_at` | `status`: `draft` / `approved`. Người duyệt và thời điểm do `packs approve` ghi (03, mục 6) |
 | `pack_words` | `pack_id`, `lemma`, `meaning_en`, `meaning_vi`, `accepted_forms_json`, `source_sentence`, `introduced_at` | 12 từ mục tiêu của mỗi gói, nạp khi duyệt gói. UNIQUE (`pack_id`, `lemma`) |
 | `items` | `id`, `pack_id`, `cycle_pos`, `kind`, `payload_json`, `answer_json`, `explanation_en`, `explanation_vi` | `kind`: `intro`, `listening`, `speaking`, `check`. Bài bổ sung là `listening` hoặc `speaking` có `cycle_pos` bằng 6 (D-23). `api` chọn bản theo `ui_lang` trước khi trả về |
-| `daily_assignments` | `id`, `user_id`, `local_date`, `slot`, `pack_id`, `steps_json`, `step_index`, `status`, `sent_at`, `reminded_at`, `started_at`, `done_at` | **UNIQUE (`user_id`, `local_date`)**. `status`: `open` / `done` / `missed`. `sent_at`: nhắc lần đầu; `reminded_at`: nhắc lại. `started_at`: lần đầu người học mở nhiệm vụ (D-19). `steps_json` có cả đáp án ôn từ, phải bỏ ra trước khi trả cho client |
+| `daily_assignments` | `id`, `user_id`, `local_date`, `slot`, `pack_id`, `steps_json`, `step_index`, `status`, `sent_at`, `reminded_at`, `started_at`, `closes_at`, `done_at` | **UNIQUE (`user_id`, `local_date`)**. `status`: `open` / `done` / `missed`. `sent_at`: nhắc lần đầu; `reminded_at`: nhắc lại. `started_at`: lần đầu người học mở nhiệm vụ (D-19). `closes_at`: giờ chốt của nhiệm vụ, tính theo `tz` lúc tạo, nên đổi múi giờ chỉ ảnh hưởng nhiệm vụ sau. `steps_json` có cả đáp án ôn từ, phải bỏ ra trước khi trả cho client |
 | `attempts` | `id`, `user_id`, `assignment_id`, `item_id`, `step_index`, `turn_index`, `mode`, `client_attempt_id`, `response_json`, `transcript`, `duration_sec`, `graded`, `passed`, `feedback_json`, `created_at` | **UNIQUE (`user_id`, `client_attempt_id`)** chống tính trùng. `mode`: `voice` / `text`. `graded`: trống khi đang chấm, `true` khi chấm được, `false` khi không chấm được |
 | `word_cards` | `user_id`, `lemma`, `fsrs_state`, `due_at` | UNIQUE (`user_id`, `lemma`) |
 | `ai_usage_ledger` | `id`, `user_id`, `attempt_id`, `feature`, `model`, `tokens_in`, `tokens_out`, `audio_sec`, `cost_usd`, `status`, `created_at` | Ghi cả lần gọi lỗi |
@@ -150,13 +150,13 @@ Theo D-19. Mọi event đều có `user_id` và `at`.
 
 ### 4.1. Hợp đồng code
 
-Đoạn dưới là hợp đồng cho FR-04, FR-08, FR-12 và FR-13. Đã chạy lại trên đúng khối code này ngày 1/1/2027:
+Đoạn dưới là hợp đồng cho FR-04, FR-08, FR-12 và FR-13. Code thật nằm ở `backend/src/quest/core.py`; `Slot` ở `enums.py`. Đã chạy lại trên đúng khối code này ngày 1/1/2027:
 
 * `mypy --strict` (mypy 2.5.0, đích Python 3.11 và 3.12) không báo lỗi.
 * Toàn bộ 16.384 kịch bản xong/lỡ của 14 ngày, thử với cả 7 thứ bắt đầu trong tuần, đều khớp một mô hình đối chiếu viết riêng. Không kịch bản nào hết gói khi có 2 gói, và không kịch bản nào giao Tái đồng bộ khi chưa có thẻ từ.
 * `words_hit` qua 17 ca, gồm cụm từ, ngoặc cong, gạch ngang và dấu ba chấm (D-07).
 
-Test chạy trên Python 3.12.10, chưa chạy trên 3.11. Script test chưa nằm trong repo; T-06 phải đưa vào thành test chính thức.
+Các phép thử trên đã thành test chính thức ở `backend/tests/test_core.py` (T-06), chạy trong CI bằng Python 3.12.
 
 ```python
 import re
@@ -260,9 +260,15 @@ def words_hit(transcript: str, forms: Mapping[str, Iterable[str]]) -> set[str]:
    1. Chốt hết các ngày trước đã quá 00:30 mà chưa chốt, vì `choose_slot` cần trạng thái đã chốt.
    2. `INSERT ... ON CONFLICT (user_id, local_date) DO NOTHING`.
    3. Đọc lại dòng đã lưu rồi mới trả về. Không trả dữ liệu vừa tính, vì dòng được lưu có thể là của bên kia.
+   * `scheduler` chỉ giao bài cho **ngày hôm nay** của người học. Sau nửa đêm không giao bù bài của hôm trước.
 5. **Hoàn thành:** `complete` chạy ngay khi nộp bước cuối, trong cùng transaction với việc đổi `status` sang `done`. Transaction này khóa dòng `learner_states` trước, rồi mới đọc xem ngày đó đã chốt chưa.
 6. **Chốt ngày:** `close_day` chạy lúc **00:30 theo giờ của từng người**. Ai đang làm dở lúc nửa đêm có thêm 30 phút; trong khoảng đó `GET /daily/today` vẫn trả nhiệm vụ của hôm trước. Việc chốt cũng khóa `learner_states`, và ghi `last_closed_date` trong cùng transaction.
+   * Ngày **không có nhiệm vụ**, hoặc ngày đang tạm dừng, chốt được ngay khi sang ngày mới, vì không còn gì để làm dở. Nhờ vậy, người mở app lúc 00:10 mà hôm trước không được giao bài thì nhận luôn nhiệm vụ của hôm nay, không nhận một nhiệm vụ chỉ còn 20 phút rồi bị tính lỡ.
+   * Giờ chốt của ngày có nhiệm vụ là `closes_at` đã lưu, không tính lại theo `tz` hiện tại.
+   * Không bao giờ mở lại ngày đã chốt. Người học chuyển sang múi giờ phía tây mà ngày hôm đó đã chốt thì nhận nhiệm vụ của ngày kế tiếp.
 7. **Ngày đã chốt hay chưa** xét bằng `last_closed_date`, không xét bằng `status`. Nhiệm vụ dở của ngày không bị tính là lỡ (ngày đăng ký, ngày tạm dừng) vẫn để `open`. Nộp vào ngày đã chốt thì nhận 409 `DAY_CLOSED`.
+   * Đã quá 00:30 nhưng chưa bên nào chốt thì bài nộp vẫn được nhận và ngày tính là xong.
+   * `paused_from` và `paused_until` tính cả hai đầu. `paused_until` trống nghĩa là tạm dừng tới khi người học tiếp tục. Tiếp tục trong cùng ngày thì xóa cả hai; tiếp tục vào ngày sau thì đặt `paused_until` là hôm trước.
 8. **Nhắc học:** trước khi gửi, scheduler giành quyền bằng `UPDATE ... SET sent_at = now() WHERE ... AND sent_at IS NULL RETURNING id`. Không nhận được dòng nào thì không gửi.
    * Nhắc lại sau 3 giờ làm tương tự với `reminded_at`, chỉ khi người học chưa nộp bước nào (không có dòng `attempts` nào của nhiệm vụ đó, D-19) và ngày chưa chốt.
    * Người chưa có `discord_dm_channel_id` thì không gửi được; app hiện hướng dẫn gửi thử lời nhắc.
@@ -285,6 +291,8 @@ def words_hit(transcript: str, forms: Mapping[str, Iterable[str]]) -> set[str]:
 | Chốt ngày chạy hai lần cho cùng một ngày | Lần hai không có tác dụng (`last_closed_date`) |
 | Server ngừng nhiều ngày rồi chạy lại | Chốt lần lượt từng ngày còn thiếu |
 | Đổi múi giờ giữa ngày | Có hiệu lực từ nhiệm vụ kế tiếp |
+| Chuyển sang múi giờ phía tây khi hôm nay đã chốt | Không mở lại ngày cũ; nhận nhiệm vụ của ngày kế tiếp |
+| Mở app lúc 00:10, hôm trước không được giao bài | Nhận nhiệm vụ của hôm nay, không trừ Lá chắn |
 | Hai thiết bị cùng gọi `GET /daily/today` | Cùng nhận một nhiệm vụ |
 | Tạm dừng rồi tiếp tục | Giữ `cycle_pos`, streak và Lá chắn |
 | Tạm dừng khi nhiệm vụ hôm nay còn dở | Không nhắc nữa; chốt ngày không trừ Lá chắn. Tiếp tục trong cùng ngày thì làm tiếp từ bước đang dở; tiếp tục vào ngày sau thì nhận nhiệm vụ mới ở cùng `cycle_pos` |
@@ -294,7 +302,7 @@ def words_hit(transcript: str, forms: Mapping[str, Iterable[str]]) -> set[str]:
 
 ### 4.4. PostgreSQL
 
-Ba mẫu dưới đây nằm trong `backend/src/quest/store.py`, đã có test gọi song song trên PostgreSQL thật (T-05). T-06 phải test thêm khi ghép với `complete` và `close_day`.
+Ba mẫu dưới đây nằm trong `backend/src/quest/store.py`, đã có test gọi song song trên PostgreSQL thật (T-05). Phần ghép với `complete` và `close_day` nằm trong `backend/src/quest/daily.py`, test ở `test_daily.py` (T-06).
 
 ```sql
 -- Hoàn thành và chốt ngày: cùng khóa một dòng nên phải chờ nhau
@@ -489,3 +497,4 @@ Ba ràng buộc từ file này mà bản triển khai phải giữ:
 * Ngôn ngữ (D-16): thêm `ui_lang`, `meaning_en`, `explanation_en` / `explanation_vi`; `suggestion` viết theo ngôn ngữ người học.
 * Chủ dự án duyệt D-02 đến D-16. Thêm mục 3.3 (danh sách event), hạn ôn theo ngày, cách xử lý câu trả lời gõ, hai trường hợp biên mới (D-17 đến D-23); `packs` có người duyệt và thời điểm duyệt; bỏ `kind` là `extra`.
 * T-05: ghi rõ kiểu ID, trạng thái của ledger và những gì còn lại khi xóa người học (mục 3.1); ba mẫu ở mục 4.4 đã có code và test.
+* T-06: lõi nhiệm vụ đã có code và test. Thêm `closes_at`; ghi rõ cách chốt ngày không có nhiệm vụ, ngày tạm dừng và khi đổi múi giờ (mục 4.2, 4.3).
