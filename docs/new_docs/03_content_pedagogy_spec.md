@@ -225,7 +225,7 @@ Mỗi gói nằm ở `packs/<pack_id>/`, gồm `pack.json` và các file audio (
 | V-04 | Mỗi từ mục tiêu xuất hiện trong đoạn đọc ở đúng vị trí `introduced_at`, ở một dạng thuộc `accepted_forms`. So bằng `tokenize` (D-07), không so chuỗi thô |
 | V-05 | Mỗi màn Speaking có đúng 2 lượt; mỗi lượt có `prompt_en`, ít nhất một ý, `reply_en`, `reply_vi` |
 | V-06 | Số từ yêu cầu mỗi lượt không vượt số từ đã giới thiệu tính đến vị trí đó |
-| V-07 | `item_id` không trùng; file audio tồn tại và dài 60–90 giây |
+| V-07 | `item_id` không trùng, kể cả với gói khác đã duyệt; file audio tồn tại, là MP3 đọc được và dài 60–90 giây; `duration_sec` lệch dưới 1 giây so với file |
 | V-08 | Không có câu Kiểm tra trùng với câu đã dùng trong gói |
 | V-09 | `meaning_en` không trùng nhau trong gói, `meaning_vi` cũng vậy, không xét hoa thường và khoảng trắng thừa. Bốn lựa chọn khi ôn từ lấy từ đây |
 | V-10 | `accepted_forms` có chứa `lemma`; mỗi dạng còn ít nhất một từ sau `tokenize` |
@@ -236,8 +236,20 @@ Mỗi gói nằm ở `packs/<pack_id>/`, gồm `pack.json` và các file audio (
 | V-15 | `options` của câu Kiểm tra không trùng nhau, và `answer.value` là một trong số đó |
 | V-16 | Mọi trường ở mục 1.2 cần hai ngôn ngữ đều có đủ `_en` và `_vi`, không để trống. `meaning_en` không chứa dạng nào của chính từ đó (so bằng `tokenize`) |
 | V-17 | `cycle_pos` 6 có đúng một bài `listening` và một bài `speaking`. `kind` chỉ nhận `intro`, `listening`, `speaking`, `check` (D-23) |
+| V-18 | JSON đúng cấu trúc ở mục 3: `schema_version` là 4, không có trường lạ hay sai kiểu, `id` của các ý trong một lượt không trùng. `pack_id` trùng tên thư mục. `pack_id`, `item_id` và tên file audio chỉ gồm chữ thường, số và dấu gạch ngang, vì chúng nằm trong URL (D-20) |
 
 Gói không qua một quy tắc bất kỳ thì không đổi được sang `approved`.
+
+**Hai lệnh** chạy trong `backend/`:
+
+| Lệnh | Việc |
+| --- | --- |
+| `uv run packs validate ../packs/urban-heat-01` | Chỉ đọc file, không cần database. Nhận nhiều thư mục một lúc và so các gói đó với nhau (V-07, V-11) |
+| `uv run packs approve ../packs/urban-heat-01 --by "Tên người duyệt"` | Kiểm tra lại, so với các gói đã duyệt trong database của `DATABASE_URL`, rồi ghi gói vào đó |
+
+* Mỗi lỗi ghi mã quy tắc, vị trí và lý do. Có lỗi thì không ghi gì.
+* Trạng thái thật nằm ở `packs.status` trong database của từng môi trường. Trường `status` trong `pack.json` không có tác dụng, nên staging duyệt rồi thì production vẫn phải duyệt riêng.
+* Duyệt lại một gói thì nội dung mới thay nội dung cũ và giữ nguyên thứ tự. Khi đã có người học nhận nhiệm vụ của gói đó thì lệnh từ chối, vì bài đang làm trỏ tới nội dung cũ.
 
 ---
 
@@ -431,3 +443,4 @@ Từ bấm "Đã biết" vẫn tính là đã giới thiệu, nên các màn Spe
 * Chủ dự án duyệt D-05, D-06, D-07, D-11 và D-14. Ghi rõ cách khai báo bài bổ sung (D-23, V-17) và nơi đặt gói. `schema_version` vẫn là 4, vì chưa có gói nào được soạn.
 * T-08 (một phần): ôn từ và câu Kiểm tra đã có code. Khi tạo lựa chọn, code cũng tự bỏ từ trùng nghĩa với đáp án, như V-09.
 * Audio bài nghe tạo bằng Kokoro (D-11, Q-08). Thêm `audio.json`, `packs/make_audio.py` và hai giá trị của `type` cho câu Kiểm tra (mục 3, 5). Thêm trang làm thử vào quy trình duyệt (mục 6).
+* T-09: thêm V-18, nói rõ hơn V-07, và mô tả hai lệnh `packs` (mục 4).

@@ -374,7 +374,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 - [x] **T-06.** Chọn nhiệm vụ, hoàn thành, chốt ngày, Lá chắn, Tái đồng bộ. (FR-02, FR-04, FR-12, FR-13, NFR-01, NFR-02)
 - [x] **T-07.** FSRS, hạn ôn theo ngày (D-17) và giới hạn 3 từ. (FR-03, FR-14)
 - [ ] **T-08.** Chấm Listening có dung sai (D-06), Kiểm tra, ôn từ 4 lựa chọn (D-05). Ngày 1/1/2027: xong ôn từ và Kiểm tra; nghe chép chờ T-03, vì có thể đổi sang điền khuyết (D-14). (FR-06)
-- [ ] **T-09.** Lệnh kiểm tra và duyệt gói. (FR-05, FR-18)
+- [x] **T-09.** Lệnh kiểm tra và duyệt gói. Xong ngày 1/1/2027: `packs validate` và `packs approve` (03, mục 4). Chưa duyệt gói nào. (FR-05, FR-18)
 
 ### Pha 2. App
 
@@ -448,6 +448,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 * Chủ dự án duyệt nốt mục 1 (gồm điều kiện giữ streak và gợi ý khi nói) và D-18 đến D-23; cho làm T-05 song song Pha 0. T-05, T-06 và T-07 đã xong; T-13 ghi rõ gồm cả vòng lặp của `scheduler`. T-11 thêm FR-14, để màn hình và API cũng được kiểm tra là không lộ tổng số từ quá hạn.
 * T-08 làm trước phần ôn từ và Kiểm tra; phần nghe chép chờ kết quả T-03.
 * Chủ dự án trả lời Q-08 (Kokoro, bản trả phí dùng Gemini) và thêm dòng giọng đọc vào mục 6. Thêm Q-09, Q-10. T-03 có bản nháp gói 1, chưa duyệt.
+* T-09 đã xong.
 * Ngưỡng ở mục 9 không đổi.
 
 **Bản 2 (Jan 1, 2027)**
