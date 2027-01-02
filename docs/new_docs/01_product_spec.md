@@ -18,7 +18,7 @@ Sản phẩm đi theo hai giai đoạn:
 
 ### Bảng quyết định
 
-Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). Hai file nói khác nhau thì file 00 đúng. D-01 đến D-23 đều Đã chốt.
+Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). Hai file nói khác nhau thì file 00 đúng. D-01 đến D-25 đều Đã chốt.
 
 | Quyết định | Nội dung | Giai đoạn | Trạng thái |
 | --- | --- | --- | --- |
@@ -450,6 +450,7 @@ Làm theo thứ tự trong danh sách; riêng T-05 được làm song song với
 * Chủ dự án trả lời Q-08 (Kokoro, bản trả phí dùng Gemini) và thêm dòng giọng đọc vào mục 6. Thêm Q-09, Q-10. T-03 có bản nháp gói 1, chưa duyệt.
 * T-09 đã xong.
 * Ngưỡng ở mục 9 không đổi.
+* Jan 2, 2027: chủ dự án duyệt D-24 và D-25, thêm ở 00; phạm vi và task không đổi.
 
 **Bản 2 (Jan 1, 2027)**
 

@@ -4,11 +4,11 @@ Dec 31, 2026 · @Khang Hoang · Cập nhật Jan 1, 2027 (bản 3)
 
 Bộ tài liệu: [00 Quyết định](00_decisions.md) · [01 Product](01_product_spec.md) · **02 Architecture** (file này) · [03 Content](03_content_pedagogy_spec.md) · [04 API & UX](04_api_contract_ux_flows.md) · [Triển khai](../../DEPLOYMENT_PLAN.md)
 
-Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). D-01 đến D-23 đều **Đã chốt**.
+Mã D-xx trỏ tới [00 Quyết định](00_decisions.md). D-01 đến D-25 đều **Đã chốt**.
 
 ## 1. Tổng quan kiến trúc
 
-**Một Backend API duy nhất** phục vụ Web App (Mobile-first / PWA). Sau này có thể thêm app gốc (Capacitor / React Native) mà không viết lại lõi nghiệp vụ.
+**Một Backend API duy nhất** phục vụ Web App (Mobile-first / PWA). Sau này có thể thêm app gốc (Capacitor / React Native) mà không viết lại lõi nghiệp vụ: app gốc dùng chung backend và bộ API này (D-24). Backend chỉ dùng Python, không tách service Rust (D-25).
 
 ```text
 [Trình duyệt mobile / desktop]
@@ -503,3 +503,7 @@ Ba ràng buộc từ file này mà bản triển khai phải giữ:
 * T-06: lõi nhiệm vụ đã có code và test. Thêm `closes_at`; ghi rõ cách chốt ngày không có nhiệm vụ, ngày tạm dừng và khi đổi múi giờ (mục 4.2, 4.3).
 * T-07: lịch ôn FSRS và chọn tối đa 3 từ đã có code và test (mục 4.2).
 * T-08 (một phần): ghi rõ bước ôn từ và bước Kiểm tra lưu gì trong `steps_json` (mục 4.2).
+
+**Jan 2, 2027**
+
+* Mục 1 ghi rõ web và mobile dùng chung một backend (D-24), và backend chỉ dùng Python (D-25). Chủ dự án đã duyệt cả hai.

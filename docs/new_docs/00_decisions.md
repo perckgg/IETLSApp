@@ -31,6 +31,8 @@ File này ghi những quyết định ảnh hưởng tới nhiều tài liệu. 
 | D-21 | Câu trả lời gõ cũng gửi cho Gemini, và phải nói rõ | Đã chốt | 01, 02, 04 |
 | D-22 | Báo chủ dự án qua webhook của một kênh Discord riêng | Đã chốt | 02, 04, Triển khai |
 | D-23 | Bài bổ sung ghi đúng loại bài, không có loại `extra` | Đã chốt | 02, 03 |
+| D-24 | Một backend và một bộ API chung cho web và mobile | Đã chốt | 02 |
+| D-25 | Backend chỉ dùng Python, không tách service Rust | Đã chốt | 02 |
 
 ---
 
@@ -269,6 +271,29 @@ Câu Kiểm tra không có audio không cộng vào đâu. Lượt AI không ch�
 * Hai bài bổ sung ghi `kind` là `listening` và `speaking` như bài thường, với `cycle_pos` bằng 6. Không có `kind` là `extra`.
 * `slot` của nhiệm vụ vẫn là `extra`. Bài do `pick_extra` chọn được lưu trong `steps_json` lúc tạo nhiệm vụ, nên mở lại không đổi bài.
 
+## D-24. Một backend chung cho web và mobile
+
+* Web và mobile dùng chung `api`, database và các endpoint ở `/api/v1`. Không tạo endpoint riêng cho một loại thiết bị, kiểu `/mobile/...`.
+* **Lý do:** nhiệm vụ, streak, Lá chắn, lịch ôn và chấm điểm không phụ thuộc thiết bị. Tách ra thì một luật phải sửa ở hai nơi. Người học đổi từ điện thoại sang máy tính cũng phải thấy cùng một trạng thái. Hiện mới có một client là PWA.
+* **Khác biệt giữa thiết bị** (bố cục, ghi âm, lưu tạm khi mất mạng) do frontend xử lý. API trả dữ liệu, không trả thứ gắn với giao diện web.
+* **Khi làm app gốc** thì thêm vào backend này, không dựng backend mới:
+  * Đăng nhập Discord quay lại app bằng deep link, vì luồng ở D-03 dựa vào cookie `state` của trình duyệt.
+  * Push qua FCM và APNs, bên cạnh tin nhắn Discord.
+  * CORS cho origin của app, nếu dùng Capacitor.
+  * Giữ `/api/v1` tương thích lâu hơn, vì người dùng có thể chưa cập nhật app.
+* **Xét lại khi** một màn hình phải gọi quá nhiều API, hoặc nhận quá nhiều dữ liệu thừa, vì web và mobile cần khác nhau. Khi đó thêm một lớp mỏng cho từng client (Backend for Frontend) chỉ để gom và định dạng dữ liệu. Lõi nghiệp vụ và database vẫn dùng chung.
+
+## D-25. Không tách service Rust
+
+* Giữ một codebase Python chạy thành nhiều tiến trình (D-02). Không quay lại cách của app cũ, trong đó Rust đứng trước nhận request còn Python giữ phần AI.
+* **Lý do:**
+  * Phần chậm nhất khi chấm Speaking là chờ Gemini, và Rust không rút ngắn được phần này.
+  * Server không chạy model nào. `ffmpeg` đã là tiến trình riêng, còn Kokoro chạy trên máy người soạn (D-11).
+  * Ước tính với 2.000 người học dồn vào một giờ: trung bình khoảng 8 lượt chấm cùng lúc, nếu mỗi lượt mất 8 giây. Chưa đo tải thật.
+  * Nộp bài, chuyển bước và cộng streak phải nằm trong một transaction. Hai service cùng ghi database thì khó giữ điều này.
+  * Lõi nghiệp vụ, `fsrs` và test đều đang ở Python.
+* **Xét lại khi** số đo cho thấy Speaking vượt NFR-03, hoặc `ffmpeg` làm chậm các API khác. Bước đầu là thêm tiến trình `ai-worker` bằng Python, dùng chung image. Chỉ tính tới Rust khi chính Python là chỗ nghẽn.
+
 ---
 
 ## Nhật ký
@@ -281,3 +306,4 @@ Câu Kiểm tra không có audio không cộng vào đâu. Lượt AI không ch�
 * **Jan 1, 2027:** chủ dự án duyệt D-02 đến D-16 như đề xuất. Thêm D-17 đến D-23 để vá các chỗ tài liệu chưa nói rõ; D-17 và phần công cụ của D-18 đã chốt, còn lại là Đề xuất.
 * **Jan 1, 2027:** chủ dự án duyệt nốt D-18 đến D-23. Không còn mục D nào là Đề xuất.
 * **Jan 1, 2027:** chủ dự án chốt Kokoro cho audio bài nghe, bản trả phí dùng giọng Gemini (D-11). Thêm `audio.json`, `packs/make_audio.py` và trang làm thử vào khung repo (D-18).
+* **Jan 2, 2027:** thêm D-24 (một backend chung cho web và mobile) và D-25 (không tách service Rust). Chủ dự án đã duyệt cả hai. Không còn mục D nào là Đề xuất.
