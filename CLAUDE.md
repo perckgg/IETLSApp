@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 "Nhiệm vụ Hệ thống": a mobile-first web app for a 5–10 minute daily IELTS habit, with vocabulary review, listening dictation and recorded Speaking turns graded by Gemini.
 
-Only part of the backend exists so far (`backend/`, T-05 to T-07 and part of T-08): schema, migrations, event log, AI ledger, health endpoint, the daily quest rules, the word review schedule, and grading of word reviews and check questions. Dictation grading waits for T-03. There is no scheduler process, no quest endpoint and no `web/` yet. The previous app (IELTS Reading Coach) was removed from `main`; its last version is at the tag `legacy-reading-coach`. The files directly in `docs/` (outside `docs/new_docs/`) describe that old app: do not follow them.
+Only part of the backend exists so far (`backend/`, T-05 to T-07, T-09 and part of T-08): schema, migrations, event log, AI ledger, health endpoint, the daily quest rules, the word review schedule, grading of word reviews and check questions, and the `packs` command. Dictation grading waits for T-03. There is no scheduler process, no quest endpoint and no `web/` yet. `packs/urban-heat-01/` is a draft of pack 1, not reviewed or approved; its audio comes from `packs/make_audio.py` (Kokoro, D-11). The previous app (IELTS Reading Coach) was removed from `main`; its last version is at the tag `legacy-reading-coach`. The files directly in `docs/` (outside `docs/new_docs/`) describe that old app: do not follow them.
 
 ## Docs
 
@@ -32,6 +32,7 @@ Only part of the backend exists so far (`backend/`, T-05 to T-07 and part of T-0
 - `quest/daily.py` joins the core to the database: `open_quest` (API), `run_schedule` (scheduler), `advance_step`. Use these, and do not touch `learner_states` elsewhere.
 - `quest/vocab.py` picks the words to review and updates `word_cards`. Never query how many words are overdue (FR-14).
 - `quest/steps.py` builds and grades steps. Stored steps hold answers: send them to a client only through `review_step_for_client` and `check_step_for_client`. Grade in the same transaction as `advance_step`.
+- `quest/packs.py` holds the pack format and rules V-01 to V-18, pure like the core. `quest/pack_cli.py` is the only code that writes `packs`, `pack_words` and `items`. Do not approve a pack unless the owner says it was reviewed.
 - Code decides tasks, streaks, shields and target-word counts. The LLM only transcribes, checks ideas with quoted evidence and gives one suggestion. Never send it the target words.
 - A valid submission keeps the streak. Passing or failing, or an AI error, never affects it.
 
@@ -89,6 +90,7 @@ uv run uvicorn quest.api.main:create_app --factory --reload
 | Tests | `uv run pytest` |
 | One test | `uv run pytest tests/test_concurrency.py -k reminder` |
 | Models match migrations | `uv run alembic check` |
+| Check a pack | `uv run packs validate ../packs/urban-heat-01` |
 | New migration | `uv run alembic revision --autogenerate --rev-id 0002 -m "what changed"`, then read it: CHECK constraints are not detected |
 
 - Tests create and drop their own databases on the dev server. They never touch the `quest` database, and they fail without a server.

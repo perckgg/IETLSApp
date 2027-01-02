@@ -1,0 +1,685 @@
+{
+  "schema_version": 4,
+  "pack_id": "urban-heat-01",
+  "topic": "Urban Heat Islands",
+  "status": "draft",
+  "source": {
+    "url": "https://github.com/perckgg/IETLSApp/tree/main/packs/urban-heat-01",
+    "license": "original",
+    "credit": "Original text written for this app. Audio created with Kokoro-82M (Apache 2.0)."
+  },
+  "target_words": [
+    {
+      "lemma": "absorb",
+      "meaning_en": "to take in heat, light or liquid",
+      "meaning_vi": "hấp thụ",
+      "accepted_forms": [
+        "absorb",
+        "absorbs",
+        "absorbed",
+        "absorbing"
+      ],
+      "source_sentence": "Dark roofs and roads absorb sunlight all day and slowly release the heat at night.",
+      "introduced_at": 0
+    },
+    {
+      "lemma": "heat island",
+      "meaning_en": "a city area that is hotter than the land around it",
+      "meaning_vi": "đảo nhiệt",
+      "accepted_forms": [
+        "heat island",
+        "heat islands"
+      ],
+      "source_sentence": "Scientists call this effect an urban heat island.",
+      "introduced_at": 0
+    },
+    {
+      "lemma": "resident",
+      "meaning_en": "a person who lives in a place",
+      "meaning_vi": "cư dân",
+      "accepted_forms": [
+        "resident",
+        "residents"
+      ],
+      "source_sentence": "In large cities the difference can be several degrees, and residents often feel it most in their bedrooms.",
+      "introduced_at": 0
+    },
+    {
+      "lemma": "density",
+      "meaning_en": "how closely packed things are in a place",
+      "meaning_vi": "mật độ",
+      "accepted_forms": [
+        "density",
+        "densities"
+      ],
+      "source_sentence": "High building density traps warm air between the walls.",
+      "introduced_at": 1
+    },
+    {
+      "lemma": "ventilation",
+      "meaning_en": "the movement of fresh air through a place",
+      "meaning_vi": "sự thông gió",
+      "accepted_forms": [
+        "ventilation"
+      ],
+      "source_sentence": "Narrow streets also have poor ventilation, so the heat cannot escape.",
+      "introduced_at": 1
+    },
+    {
+      "lemma": "vulnerable",
+      "meaning_en": "easily hurt or harmed",
+      "meaning_vi": "dễ bị tổn hại",
+      "accepted_forms": [
+        "vulnerable"
+      ],
+      "source_sentence": "Older people and outdoor workers are especially vulnerable.",
+      "introduced_at": 2
+    },
+    {
+      "lemma": "exposure",
+      "meaning_en": "the state of having no protection from something harmful",
+      "meaning_vi": "sự tiếp xúc với thứ có hại",
+      "accepted_forms": [
+        "exposure",
+        "exposures"
+      ],
+      "source_sentence": "Long exposure to high temperatures can make people seriously ill.",
+      "introduced_at": 2
+    },
+    {
+      "lemma": "consumption",
+      "meaning_en": "the amount of something that people use",
+      "meaning_vi": "lượng tiêu thụ",
+      "accepted_forms": [
+        "consumption"
+      ],
+      "source_sentence": "Electricity consumption then rises quickly, and the bills become a worry for poorer families.",
+      "introduced_at": 2
+    },
+    {
+      "lemma": "vegetation",
+      "meaning_en": "the plants and trees that grow in an area",
+      "meaning_vi": "thảm thực vật",
+      "accepted_forms": [
+        "vegetation"
+      ],
+      "source_sentence": "Trees and other vegetation cool the air by giving shade and releasing water.",
+      "introduced_at": 3
+    },
+    {
+      "lemma": "reflective",
+      "meaning_en": "able to send light or heat back",
+      "meaning_vi": "có khả năng phản chiếu",
+      "accepted_forms": [
+        "reflective"
+      ],
+      "source_sentence": "Some cities now paint roofs with a reflective coating, which sends part of the sunlight back into the sky.",
+      "introduced_at": 3
+    },
+    {
+      "lemma": "incentive",
+      "meaning_en": "something that makes people want to act",
+      "meaning_vi": "biện pháp khuyến khích",
+      "accepted_forms": [
+        "incentive",
+        "incentives"
+      ],
+      "source_sentence": "City governments can offer an incentive, such as a lower tax, to owners who plant a roof garden.",
+      "introduced_at": 4
+    },
+    {
+      "lemma": "mitigate",
+      "meaning_en": "to make a problem less serious",
+      "meaning_vi": "giảm nhẹ",
+      "accepted_forms": [
+        "mitigate",
+        "mitigates",
+        "mitigated",
+        "mitigating"
+      ],
+      "source_sentence": "None of this will solve the problem overnight, but each step helps to mitigate the effects of heat on daily life.",
+      "introduced_at": 4
+    }
+  ],
+  "items": [
+    {
+      "item_id": "uh-intro-0",
+      "kind": "intro",
+      "cycle_pos": 0,
+      "payload": {
+        "passage": "Cities are often much hotter than the countryside around them. Dark roofs and roads absorb sunlight all day and slowly release the heat at night. Scientists call this effect an urban heat island. In large cities the difference can be several degrees, and residents often feel it most in their bedrooms.",
+        "words": [
+          "absorb",
+          "heat island",
+          "resident"
+        ]
+      }
+    },
+    {
+      "item_id": "uh-intro-1",
+      "kind": "intro",
+      "cycle_pos": 1,
+      "payload": {
+        "passage": "The shape of a city matters too. High building density traps warm air between the walls. Narrow streets also have poor ventilation, so the heat cannot escape. Cars and air conditioners make things worse, because they push even more warm air into streets that are already hot.",
+        "words": [
+          "density",
+          "ventilation"
+        ]
+      }
+    },
+    {
+      "item_id": "uh-intro-2",
+      "kind": "intro",
+      "cycle_pos": 2,
+      "payload": {
+        "passage": "Heat is not only uncomfortable. Long exposure to high temperatures can make people seriously ill. Older people and outdoor workers are especially vulnerable. On hot days, families turn on more fans and air conditioners. Electricity consumption then rises quickly, and the bills become a worry for poorer families.",
+        "words": [
+          "vulnerable",
+          "exposure",
+          "consumption"
+        ]
+      }
+    },
+    {
+      "item_id": "uh-intro-3",
+      "kind": "intro",
+      "cycle_pos": 3,
+      "payload": {
+        "passage": "Fortunately, there are practical answers. Trees and other vegetation cool the air by giving shade and releasing water. Some cities now paint roofs with a reflective coating, which sends part of the sunlight back into the sky. Neither idea is new, but together they can make a street much more comfortable.",
+        "words": [
+          "vegetation",
+          "reflective"
+        ]
+      }
+    },
+    {
+      "item_id": "uh-intro-4",
+      "kind": "intro",
+      "cycle_pos": 4,
+      "payload": {
+        "passage": "Even so, good ideas need support. City governments can offer an incentive, such as a lower tax, to owners who plant a roof garden. They can also protect old parks from new construction. None of this will solve the problem overnight, but each step helps to mitigate the effects of heat on daily life.",
+        "words": [
+          "incentive",
+          "mitigate"
+        ]
+      }
+    },
+    {
+      "item_id": "uh-ls-1",
+      "kind": "listening",
+      "cycle_pos": 0,
+      "payload": {
+        "audio": "uh-ls-1.mp3",
+        "duration_sec": 64,
+        "sentence_count": 3,
+        "sentence_at": [
+          [
+            15.0,
+            18.4
+          ],
+          [
+            29.3,
+            33.9
+          ],
+          [
+            44.7,
+            50.9
+          ]
+        ]
+      },
+      "answer": {
+        "sentences": [
+          "City surfaces absorb more heat than grass.",
+          "Trees cool the street by giving shade and releasing water into the air.",
+          "At night, the roads slowly release this heat, so a heat island stays warm long after sunset."
+        ]
+      },
+      "explanation_en": "Listen for the /b/ in absorb. It is often very soft.",
+      "explanation_vi": "Chú ý âm /b/ trong absorb thường nghe rất nhẹ."
+    },
+    {
+      "item_id": "uh-ls-2",
+      "kind": "listening",
+      "cycle_pos": 2,
+      "payload": {
+        "audio": "uh-ls-2.mp3",
+        "duration_sec": 73,
+        "sentence_count": 3,
+        "sentence_at": [
+          [
+            13.0,
+            17.5
+          ],
+          [
+            29.9,
+            35.6
+          ],
+          [
+            48.3,
+            55.5
+          ]
+        ]
+      },
+      "answer": {
+        "sentences": [
+          "Older residents are the most vulnerable during a hot week.",
+          "Open the windows at night to improve ventilation and let the warm air out.",
+          "Even short exposure to strong sun can be dangerous for a person who is already tired or ill."
+        ]
+      },
+      "explanation_en": "In ventilation, the strong part is LA: venti-LA-tion. In exposure, it is PO: ex-PO-sure.",
+      "explanation_vi": "Trọng âm của ventilation rơi vào LA: venti-LA-tion. Trọng âm của exposure rơi vào PO: ex-PO-sure."
+    },
+    {
+      "item_id": "uh-ls-3",
+      "kind": "listening",
+      "cycle_pos": 6,
+      "payload": {
+        "audio": "uh-ls-3.mp3",
+        "duration_sec": 77,
+        "sentence_count": 3,
+        "sentence_at": [
+          [
+            16.7,
+            21.1
+          ],
+          [
+            36.3,
+            41.6
+          ],
+          [
+            53.4,
+            60.2
+          ]
+        ]
+      },
+      "answer": {
+        "sentences": [
+          "The students covered the roof with a reflective coating in one weekend.",
+          "More vegetation means more shade, and more shade means cooler classrooms.",
+          "A small incentive can persuade many schools to mitigate the heat without waiting for a national plan."
+        ]
+      },
+      "explanation_en": "In vegetation, the strong part is TA: vege-TA-tion. In mitigate, it is the first part: MI-tigate.",
+      "explanation_vi": "Trọng âm của vegetation rơi vào TA: vege-TA-tion. Trọng âm của mitigate rơi vào phần đầu: MI-tigate."
+    },
+    {
+      "item_id": "uh-sq-1",
+      "kind": "speaking",
+      "cycle_pos": 1,
+      "payload": {
+        "title_en": "Stage 1: The neighbourhood meeting",
+        "title_vi": "Màn 1: Cuộc họp khu dân cư",
+        "role_en": "Head of city planning",
+        "role_vi": "Trưởng ban quy hoạch đô thị",
+        "turns": [
+          {
+            "turn_index": 1,
+            "prompt_en": "Your neighbourhood has been unusually hot this summer. What do you think is causing it?",
+            "hint_en": "Think about buildings, roads and trees.",
+            "hint_vi": "Nghĩ tới nhà cửa, đường nhựa, cây xanh.",
+            "win": {
+              "min_target_words": 1,
+              "ideas": [
+                {
+                  "id": "cause",
+                  "rule": "Nêu ít nhất một nguyên nhân từ cách xây dựng, bề mặt đô thị hoặc hoạt động của con người trong thành phố"
+                }
+              ]
+            },
+            "reply_en": "Thank you. Let us talk about solutions.",
+            "reply_vi": "Cảm ơn bạn. Giờ ta bàn về giải pháp."
+          },
+          {
+            "turn_index": 2,
+            "prompt_en": "Which should the city do first: plant more trees or change roof materials? Why?",
+            "hint_en": "Choose one, then give one reason.",
+            "hint_vi": "Chọn một, rồi nêu một lý do.",
+            "win": {
+              "min_target_words": 1,
+              "ideas": [
+                {
+                  "id": "choice",
+                  "rule": "Chọn rõ một trong hai phương án: trồng cây hoặc đổi vật liệu mái"
+                },
+                {
+                  "id": "reason",
+                  "rule": "Nêu ít nhất một lý do cho lựa chọn"
+                }
+              ]
+            },
+            "reply_en": "That is a clear position. We will note it.",
+            "reply_vi": "Quan điểm rõ ràng. Chúng tôi sẽ ghi nhận."
+          }
+        ]
+      }
+    },
+    {
+      "item_id": "uh-sq-2",
+      "kind": "speaking",
+      "cycle_pos": 3,
+      "payload": {
+        "title_en": "Stage 2: The radio interview",
+        "title_vi": "Màn 2: Buổi phỏng vấn trên đài",
+        "role_en": "Radio host",
+        "role_vi": "Người dẫn chương trình",
+        "turns": [
+          {
+            "turn_index": 1,
+            "prompt_en": "Who suffers most when a city gets very hot? Why?",
+            "hint_en": "Choose one group of people. Think about their health, their work or their home.",
+            "hint_vi": "Chọn một nhóm người. Nghĩ tới sức khỏe, công việc hoặc nhà ở của họ.",
+            "win": {
+              "min_target_words": 2,
+              "ideas": [
+                {
+                  "id": "group",
+                  "rule": "Nêu rõ ít nhất một nhóm người chịu ảnh hưởng"
+                },
+                {
+                  "id": "reason",
+                  "rule": "Nêu ít nhất một lý do vì sao nhóm đó chịu ảnh hưởng"
+                }
+              ]
+            },
+            "reply_en": "That is an important point. Our listeners also want some advice.",
+            "reply_vi": "Đó là điểm quan trọng. Thính giả cũng muốn nghe vài lời khuyên."
+          },
+          {
+            "turn_index": 2,
+            "prompt_en": "What can a family do to keep their home cool without spending much money? How does it help?",
+            "hint_en": "Think about windows, curtains, plants or the roof.",
+            "hint_vi": "Nghĩ tới cửa sổ, rèm, cây xanh hoặc mái nhà.",
+            "win": {
+              "min_target_words": 2,
+              "ideas": [
+                {
+                  "id": "action",
+                  "rule": "Nêu ít nhất một việc cụ thể gia đình làm được để nhà mát hơn"
+                },
+                {
+                  "id": "effect",
+                  "rule": "Giải thích việc đó làm nhà mát hơn hoặc đỡ tốn điện bằng cách nào"
+                }
+              ]
+            },
+            "reply_en": "Very useful. Thank you for joining us today.",
+            "reply_vi": "Rất hữu ích. Cảm ơn bạn đã tham gia hôm nay."
+          }
+        ]
+      }
+    },
+    {
+      "item_id": "uh-sq-3",
+      "kind": "speaking",
+      "cycle_pos": 4,
+      "payload": {
+        "title_en": "Stage 3: The final proposal",
+        "title_vi": "Màn 3: Bản đề xuất cuối cùng",
+        "role_en": "City mayor",
+        "role_vi": "Thị trưởng",
+        "turns": [
+          {
+            "turn_index": 1,
+            "prompt_en": "Describe one change that would make your city cooler. How would it work?",
+            "hint_en": "Name the change first, then explain it step by step.",
+            "hint_vi": "Nêu thay đổi trước, rồi giải thích từng bước.",
+            "win": {
+              "min_target_words": 2,
+              "ideas": [
+                {
+                  "id": "change",
+                  "rule": "Nêu một thay đổi cụ thể cho thành phố"
+                },
+                {
+                  "id": "how",
+                  "rule": "Giải thích thay đổi đó làm thành phố mát hơn bằng cách nào"
+                }
+              ]
+            },
+            "reply_en": "I see. Some of my colleagues are worried about money.",
+            "reply_vi": "Tôi hiểu. Một số đồng nghiệp của tôi lo về chi phí."
+          },
+          {
+            "turn_index": 2,
+            "prompt_en": "Some people say that cooling a city is too expensive. Do you agree or disagree? Why?",
+            "hint_en": "Give your opinion first, then one reason or example.",
+            "hint_vi": "Nêu ý kiến trước, rồi một lý do hoặc ví dụ.",
+            "win": {
+              "min_target_words": 2,
+              "ideas": [
+                {
+                  "id": "opinion",
+                  "rule": "Nói rõ đồng ý, không đồng ý, hoặc đồng ý một phần"
+                },
+                {
+                  "id": "reason",
+                  "rule": "Nêu ít nhất một lý do hoặc ví dụ cho ý kiến đó"
+                }
+              ]
+            },
+            "reply_en": "Thank you. I will take your ideas to the council.",
+            "reply_vi": "Cảm ơn bạn. Tôi sẽ trình ý kiến của bạn lên hội đồng."
+          }
+        ]
+      }
+    },
+    {
+      "item_id": "uh-sq-4",
+      "kind": "speaking",
+      "cycle_pos": 6,
+      "payload": {
+        "title_en": "Bonus stage: The student newspaper",
+        "title_vi": "Màn thêm: Tờ báo sinh viên",
+        "role_en": "Student reporter",
+        "role_vi": "Phóng viên sinh viên",
+        "turns": [
+          {
+            "turn_index": 1,
+            "prompt_en": "Describe a place in your area that feels cool on a hot day. What makes it comfortable?",
+            "hint_en": "Think of a park, a library, a café or a room at home.",
+            "hint_vi": "Nghĩ tới công viên, thư viện, quán cà phê hoặc một căn phòng ở nhà.",
+            "win": {
+              "min_target_words": 2,
+              "ideas": [
+                {
+                  "id": "place",
+                  "rule": "Nêu một địa điểm cụ thể"
+                },
+                {
+                  "id": "reason",
+                  "rule": "Nêu ít nhất một điều làm nơi đó mát hoặc dễ chịu"
+                }
+              ]
+            },
+            "reply_en": "It sounds lovely. Now let us think about the future.",
+            "reply_vi": "Nghe thật dễ chịu. Giờ ta nghĩ về tương lai."
+          },
+          {
+            "turn_index": 2,
+            "prompt_en": "Will cities be more comfortable or less comfortable in twenty years? Why do you think so?",
+            "hint_en": "Make one prediction, then support it.",
+            "hint_vi": "Đưa ra một dự đoán, rồi bảo vệ nó.",
+            "win": {
+              "min_target_words": 2,
+              "ideas": [
+                {
+                  "id": "prediction",
+                  "rule": "Nói rõ dự đoán: dễ chịu hơn, khó chịu hơn, hoặc tùy điều kiện nào"
+                },
+                {
+                  "id": "reason",
+                  "rule": "Nêu ít nhất một lý do cho dự đoán"
+                }
+              ]
+            },
+            "reply_en": "Thank you. Our readers will enjoy this.",
+            "reply_vi": "Cảm ơn bạn. Độc giả của chúng tôi sẽ thích bài này."
+          }
+        ]
+      }
+    },
+    {
+      "item_id": "uh-ck-1",
+      "kind": "check",
+      "cycle_pos": 5,
+      "payload": {
+        "type": "multiple_choice",
+        "question": "Choose the best word: White walls are more ______ than dark ones, so they send more sunlight back.",
+        "options": [
+          "vulnerable",
+          "reflective",
+          "expensive",
+          "crowded"
+        ]
+      },
+      "answer": {
+        "value": "reflective"
+      },
+      "explanation_en": "\"Send more sunlight back\" is the meaning of reflective.",
+      "explanation_vi": "\"Send more sunlight back\" (hắt lại nhiều ánh nắng hơn) chính là nghĩa của reflective."
+    },
+    {
+      "item_id": "uh-ck-2",
+      "kind": "check",
+      "cycle_pos": 5,
+      "payload": {
+        "type": "multiple_choice",
+        "question": "Choose the best word: As an ______ to plant trees, the council gave shop owners fifty dollars for each one.",
+        "options": [
+          "exposure",
+          "island",
+          "incentive",
+          "accident"
+        ]
+      },
+      "answer": {
+        "value": "incentive"
+      },
+      "explanation_en": "The money makes shop owners want to plant trees, so it is an incentive.",
+      "explanation_vi": "Khoản tiền khiến chủ cửa hàng muốn trồng cây, nên đó là incentive."
+    },
+    {
+      "item_id": "uh-ck-3",
+      "kind": "check",
+      "cycle_pos": 5,
+      "payload": {
+        "type": "multiple_choice",
+        "question": "Which sentence uses \"mitigate\" correctly?",
+        "options": [
+          "Many families mitigate to the coast every August.",
+          "Please mitigate the window before you go to bed.",
+          "Planting trees can mitigate the effects of a hot summer.",
+          "The sun mitigates the road until it is too hot to touch."
+        ]
+      },
+      "answer": {
+        "value": "Planting trees can mitigate the effects of a hot summer."
+      },
+      "explanation_en": "Mitigate means to make a problem less serious. The word for moving to another place is migrate.",
+      "explanation_vi": "Mitigate là làm một vấn đề bớt nghiêm trọng. Từ chỉ việc di chuyển tới nơi khác là migrate."
+    },
+    {
+      "item_id": "uh-ck-4",
+      "kind": "check",
+      "cycle_pos": 5,
+      "payload": {
+        "type": "true_false_not_given",
+        "passage": "Many people think that air conditioning solves the problem of hot cities. Indoors, it does. However, every machine moves warm air from the room to the street, so a row of busy air conditioners makes the pavement hotter for everyone who is still outside.",
+        "question": "Air conditioners can make the street outside hotter.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ]
+      },
+      "answer": {
+        "value": "True"
+      },
+      "explanation_en": "The passage says that a row of busy air conditioners \"makes the pavement hotter for everyone who is still outside\".",
+      "explanation_vi": "Đoạn văn nói một dãy máy lạnh đang chạy \"makes the pavement hotter for everyone who is still outside\", tức làm vỉa hè nóng hơn."
+    },
+    {
+      "item_id": "uh-ck-5",
+      "kind": "check",
+      "cycle_pos": 5,
+      "payload": {
+        "type": "true_false_not_given",
+        "passage": "Green roofs are heavier than ordinary roofs, because wet soil weighs a lot. For this reason, engineers usually check an old building before any planting begins. On new buildings, the extra weight is simply included in the design.",
+        "question": "Engineers usually check an old building after the plants are in place.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ]
+      },
+      "answer": {
+        "value": "False"
+      },
+      "explanation_en": "The passage says that engineers check an old building \"before any planting begins\", not after.",
+      "explanation_vi": "Đoạn văn nói kỹ sư kiểm tra tòa nhà cũ \"before any planting begins\", tức trước khi trồng, không phải sau."
+    },
+    {
+      "item_id": "uh-ck-6",
+      "kind": "check",
+      "cycle_pos": 5,
+      "payload": {
+        "type": "true_false_not_given",
+        "passage": "White paint is one of the cheapest ways to cool a building. A painted roof sends back sunlight that a dark roof would take in, and the rooms below stay cooler. The paint slowly gets dirty, so the roof must be washed from time to time to keep working well.",
+        "question": "White roofs last longer than dark roofs.",
+        "options": [
+          "True",
+          "False",
+          "Not Given"
+        ]
+      },
+      "answer": {
+        "value": "Not Given"
+      },
+      "explanation_en": "The passage talks about the price, the cooler rooms and the washing. It does not say how long either kind of roof lasts.",
+      "explanation_vi": "Đoạn văn nói về giá, phòng mát hơn và việc rửa mái, nhưng không nói mái nào bền hơn."
+    },
+    {
+      "item_id": "uh-ck-7",
+      "kind": "check",
+      "cycle_pos": 5,
+      "payload": {
+        "type": "multiple_choice",
+        "audio": "uh-ck-a.mp3",
+        "question": "What gives Mill Square most of its shade now?",
+        "options": [
+          "The young trees",
+          "The white sails",
+          "A shopping centre",
+          "The library"
+        ]
+      },
+      "answer": {
+        "value": "The white sails"
+      },
+      "explanation_en": "The guide says that the trees are still young, so \"most of the shade comes from those long white sails\".",
+      "explanation_vi": "Người hướng dẫn nói cây còn nhỏ, nên \"most of the shade comes from those long white sails\", tức bóng mát chủ yếu từ các tấm bạt trắng."
+    },
+    {
+      "item_id": "uh-ck-8",
+      "kind": "check",
+      "cycle_pos": 5,
+      "payload": {
+        "type": "multiple_choice",
+        "audio": "uh-ck-a.mp3",
+        "question": "Why did Mill Square become a park and not a shopping centre?",
+        "options": [
+          "The council ran out of money",
+          "A park was cheaper to build",
+          "The winter wind was too strong",
+          "Local people asked for a park"
+        ]
+      },
+      "answer": {
+        "value": "Local people asked for a park"
+      },
+      "explanation_en": "The guide says that people in the area \"collected six thousand names and asked for a park instead\".",
+      "explanation_vi": "Người hướng dẫn nói người dân trong vùng \"collected six thousand names and asked for a park instead\", tức đã xin chữ ký để có công viên."
+    }
+  ]
+}

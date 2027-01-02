@@ -1,0 +1,117 @@
+{
+  "uh-ls-1.mp3": {
+    "voice": "bf_isabella",
+    "lang": "en-gb",
+    "speed": 0.85,
+    "segments": [
+      {
+        "text": "Good morning, and welcome to City Life. Today we are asking a simple question. Why does the centre of town feel so hot in the evening, when the villages outside are already cool? The answer begins under your feet."
+      },
+      {
+        "text": "City surfaces absorb more heat than grass.",
+        "dictate": true
+      },
+      {
+        "text": "If you walk across a car park in the afternoon, you can feel this through your shoes. A park on the same day is far more pleasant, and that is not only because it looks green."
+      },
+      {
+        "text": "Trees cool the street by giving shade and releasing water into the air.",
+        "dictate": true
+      },
+      {
+        "text": "Now think about a street with no trees at all. The sun shines on the road from early morning, and nothing protects it. By the end of the day, the ground is like a warm oven."
+      },
+      {
+        "text": "At night, the roads slowly release this heat, so a heat island stays warm long after sunset.",
+        "dictate": true
+      },
+      {
+        "text": "That is why many residents sleep badly in summer, even with the windows open. So, what can a city do about it? After the news, we will talk to a woman who has turned her roof into a garden."
+      }
+    ]
+  },
+  "uh-ls-2.mp3": {
+    "voice": "bm_fable",
+    "lang": "en-gb",
+    "speed": 0.85,
+    "segments": [
+      {
+        "text": "Thank you all for coming tonight. My name is Daniel, and I work for the city health service. As you know, the weather office expects a very hot week, so we need your help to keep people safe."
+      },
+      {
+        "text": "Older residents are the most vulnerable during a hot week.",
+        "dictate": true
+      },
+      {
+        "text": "Many of them have no family nearby, and their rooms are often on the top floor, where it is warmest. Please knock on their doors twice a day, bring some water, and check that they feel well."
+      },
+      {
+        "text": "Open the windows at night to improve ventilation and let the warm air out.",
+        "dictate": true
+      },
+      {
+        "text": "During the day, do the opposite. Keep the windows and curtains shut on the sunny side, and cook in the evening if you can. People who work outside should begin early and take a long rest at noon."
+      },
+      {
+        "text": "Even short exposure to strong sun can be dangerous for a person who is already tired or ill.",
+        "dictate": true
+      },
+      {
+        "text": "One last thing. Some families worry about the cost, so they never switch on the air conditioner. Tell them that the town library is cool, free, and open until nine. And if anyone seems confused or faints, call an ambulance at once. Thank you, and good luck."
+      }
+    ]
+  },
+  "uh-ls-3.mp3": {
+    "voice": "af_heart",
+    "lang": "en-us",
+    "speed": 0.85,
+    "segments": [
+      {
+        "text": "Last spring, a school in the old part of town tried something new. The classrooms on the top floor were so hot that lessons often ended early. The principal did not have much money, so she started with a few cans of white paint."
+      },
+      {
+        "text": "The students covered the roof with a reflective coating in one weekend.",
+        "dictate": true
+      },
+      {
+        "text": "The next week was sunny, and everyone noticed the change. The top floor was still warm, but the students could think again. Then the parents wanted to help as well, so they filled the empty yard with small trees and bushes."
+      },
+      {
+        "text": "More vegetation means more shade, and more shade means cooler classrooms.",
+        "dictate": true
+      },
+      {
+        "text": "The city liked the result. This year, any school that builds a green roof will pay less for its water. The principal says that this was the push that other schools needed."
+      },
+      {
+        "text": "A small incentive can persuade many schools to mitigate the heat without waiting for a national plan.",
+        "dictate": true
+      },
+      {
+        "text": "Of course, paint and trees will not fix everything. The streets around the school are still narrow, and there is heavy traffic every afternoon. But the lessons now finish on time, and the students are already planning their next project."
+      }
+    ]
+  },
+  "uh-ck-a.mp3": {
+    "voice": "bm_george",
+    "lang": "en-gb",
+    "speed": 0.9,
+    "segments": [
+      {
+        "text": "Hello everyone, and thank you for joining this short tour of Mill Square. Ten years ago, this was a car park. There was no shade at all, and in July people simply walked around it."
+      },
+      {
+        "text": "The council first planned to build a shopping centre here. However, people in the area collected six thousand names and asked for a park instead. As you can see, they won."
+      },
+      {
+        "text": "The trees on your left are still young, so for now most of the shade comes from those long white sails above the benches. The sails come down every October, because the winter wind is too strong for them."
+      },
+      {
+        "text": "In front of you is a shallow pool. Children love it, but it also has a job to do. As the water dries, it cools the air around it. On a hot afternoon, this corner is usually the most comfortable place in the square."
+      },
+      {
+        "text": "We will stop here for ten minutes. After that, we will cross the road and look at a roof garden on top of the library. Please bring some water, because there are a lot of stairs."
+      }
+    ]
+  }
+}

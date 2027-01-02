@@ -207,7 +207,11 @@ Ghi chú cho `listening`: `sentence_at` là giây bắt đầu và kết thúc c
 
 Ghi chú cho bài bổ sung (D-23): một bài `kind` là `listening` và một bài `kind` là `speaking`, đều có `cycle_pos` bằng 6. Định dạng giống bài thường.
 
+Ghi chú cho `check`: `type` là `true_false_not_given` hoặc `multiple_choice`. Câu nghe có `payload.audio`; nhiều câu được dùng chung một file audio.
+
 Mỗi gói nằm ở `packs/<pack_id>/`, gồm `pack.json` và các file audio (D-18, D-20).
+
+**Lời đọc và giọng** nằm ở `audio.json` cùng thư mục, tách khỏi `pack.json` để không lộ lời bài nghe cho client. Chạy `packs/make_audio.py` để tạo file MP3; script tự ghi `duration_sec` và `sentence_at` vào `pack.json`, và dừng lại nếu câu phải chép khác `answer.sentences`. Mỗi đoạn được tạo riêng rồi ghép, nên biết chính xác mỗi câu nằm ở giây nào.
 
 ---
 
@@ -221,7 +225,7 @@ Mỗi gói nằm ở `packs/<pack_id>/`, gồm `pack.json` và các file audio (
 | V-04 | Mỗi từ mục tiêu xuất hiện trong đoạn đọc ở đúng vị trí `introduced_at`, ở một dạng thuộc `accepted_forms`. So bằng `tokenize` (D-07), không so chuỗi thô |
 | V-05 | Mỗi màn Speaking có đúng 2 lượt; mỗi lượt có `prompt_en`, ít nhất một ý, `reply_en`, `reply_vi` |
 | V-06 | Số từ yêu cầu mỗi lượt không vượt số từ đã giới thiệu tính đến vị trí đó |
-| V-07 | `item_id` không trùng; file audio tồn tại và dài 60–90 giây |
+| V-07 | `item_id` không trùng, kể cả với gói khác đã duyệt; file audio tồn tại, là MP3 đọc được và dài 60–90 giây; `duration_sec` lệch dưới 1 giây so với file |
 | V-08 | Không có câu Kiểm tra trùng với câu đã dùng trong gói |
 | V-09 | `meaning_en` không trùng nhau trong gói, `meaning_vi` cũng vậy, không xét hoa thường và khoảng trắng thừa. Bốn lựa chọn khi ôn từ lấy từ đây |
 | V-10 | `accepted_forms` có chứa `lemma`; mỗi dạng còn ít nhất một từ sau `tokenize` |
@@ -232,8 +236,20 @@ Mỗi gói nằm ở `packs/<pack_id>/`, gồm `pack.json` và các file audio (
 | V-15 | `options` của câu Kiểm tra không trùng nhau, và `answer.value` là một trong số đó |
 | V-16 | Mọi trường ở mục 1.2 cần hai ngôn ngữ đều có đủ `_en` và `_vi`, không để trống. `meaning_en` không chứa dạng nào của chính từ đó (so bằng `tokenize`) |
 | V-17 | `cycle_pos` 6 có đúng một bài `listening` và một bài `speaking`. `kind` chỉ nhận `intro`, `listening`, `speaking`, `check` (D-23) |
+| V-18 | JSON đúng cấu trúc ở mục 3: `schema_version` là 4, không có trường lạ hay sai kiểu, `id` của các ý trong một lượt không trùng. `pack_id` trùng tên thư mục. `pack_id`, `item_id` và tên file audio chỉ gồm chữ thường, số và dấu gạch ngang, vì chúng nằm trong URL (D-20) |
 
 Gói không qua một quy tắc bất kỳ thì không đổi được sang `approved`.
+
+**Hai lệnh** chạy trong `backend/`:
+
+| Lệnh | Việc |
+| --- | --- |
+| `uv run packs validate ../packs/urban-heat-01` | Chỉ đọc file, không cần database. Nhận nhiều thư mục một lúc và so các gói đó với nhau (V-07, V-11) |
+| `uv run packs approve ../packs/urban-heat-01 --by "Tên người duyệt"` | Kiểm tra lại, so với các gói đã duyệt trong database của `DATABASE_URL`, rồi ghi gói vào đó |
+
+* Mỗi lỗi ghi mã quy tắc, vị trí và lý do. Có lỗi thì không ghi gì.
+* Trạng thái thật nằm ở `packs.status` trong database của từng môi trường. Trường `status` trong `pack.json` không có tác dụng, nên staging duyệt rồi thì production vẫn phải duyệt riêng.
+* Duyệt lại một gói thì nội dung mới thay nội dung cũ và giữ nguyên thứ tự. Khi đã có người học nhận nhiệm vụ của gói đó thì lệnh từ chối, vì bài đang làm trỏ tới nội dung cũ.
 
 ---
 
@@ -245,9 +261,9 @@ Gói không qua một quy tắc bất kỳ thì không đổi được sang `app
 | [NAWL 1.2](https://www.newgeneralservicelist.com/new-academic-word-list) | Chọn từ mục tiêu | CC BY-SA 4.0 | List đã chỉnh sửa khi phát hành phải giữ cùng license |
 | **NGSL** | Chọn từ mục tiêu | Creative Commons | Kiểm tra đúng phiên bản license trước khi phát hành |
 | **Tự soạn, LLM soạn nháp** | Bài đọc, câu hỏi, kịch bản, đề Writing | Người duyệt kiểm tra từng câu | Không chép đề từ sách bản quyền (Cambridge, Official Guide) |
-| **Audio TTS** | Listening tự soạn | Nhà cung cấp cho phép lưu và phát lại thương mại | Đọc điều khoản trước khi dùng. Chưa dùng `edge-tts`, xem bên dưới |
+| **Kokoro-82M** | Audio bài nghe tự soạn | Apache 2.0, dùng thương mại được | Chạy trên máy người soạn (D-11). Mỗi bài nghe một giọng |
 
-**`edge-tts`** (D-11): code cũ có dùng, nhưng chưa rõ điều khoản có cho lưu và phát lại thương mại không. Chưa đọc điều khoản thì không tạo audio bài nghe bằng `edge-tts`, kể cả cho gói thử. Nếu điều khoản không cho phép, chọn nhà cung cấp TTS khác có ghi rõ là được. Lựa chọn này còn mở, xem Q-08 ở [01, mục 12](01_product_spec.md).
+**`edge-tts`** (D-11): code cũ có dùng, nhưng chưa tìm thấy điều khoản nào cho phép phát lại thương mại. Không tạo audio bài nghe bằng `edge-tts`, kể cả cho gói thử. Giọng Gemini chỉ dùng cho bản trả phí ở v1, sau khi trả lời Q-09 ở [01, mục 12](01_product_spec.md).
 
 Trên giao diện gọi là **"từ học thuật phổ biến"**, không gọi là "từ tủ IELTS". Không nguồn nào ở trên là danh sách từ của đề thi IELTS.
 
@@ -259,7 +275,7 @@ Trên giao diện gọi là **"từ học thuật phổ biến"**, không gọi 
 2. **Tự làm bài:** người duyệt trả lời toàn bộ câu Listening và Kiểm tra trước khi xem đáp án. Mơ hồ hoặc có hơn một cách hiểu thì sửa hoặc bỏ. Đọc 12 nghĩa cạnh nhau, ở cả hai ngôn ngữ: bản Anh và bản Việt phải cùng nghĩa, và hai nghĩa khác chữ nhưng gần nghĩa thì phải sửa, vì V-09 chỉ bắt được chữ trùng nhau.
 3. **Kiểm tra lời giải thích:** câu đọc phải chỉ ra câu chứng cứ; với *Not Given*, nêu rõ thông tin còn thiếu.
 4. **Nói thử Speaking:** mỗi lượt nói thử một lần, phải đạt được trong 45–60 giây.
-5. **Bấm giờ cả nhiệm vụ:** vượt 10 phút thì cắt bớt.
+5. **Bấm giờ cả nhiệm vụ:** vượt 10 phút thì cắt bớt. Bước 2, 4 và 5 làm trên trang do `packs/make_trial.py` dựng ra: trang bấm giờ từng bước, chỉ hiện đáp án sau khi nộp, và cho chép kết quả kèm ghi chú. Trang không ghi âm và không gọi AI.
 6. **Kiểm tra tự động:** chạy `packs validate`.
 7. **Duyệt:** chạy `packs approve`, ghi người duyệt và thời điểm.
 
@@ -426,3 +442,5 @@ Từ bấm "Đã biết" vẫn tính là đã giới thiệu, nên các màn Spe
 * Hai ngôn ngữ (D-16): `schema_version` lên 4, thêm bản `_en` cho nghĩa, tên màn, vai, gợi ý và lời giải thích; thêm V-16.
 * Chủ dự án duyệt D-05, D-06, D-07, D-11 và D-14. Ghi rõ cách khai báo bài bổ sung (D-23, V-17) và nơi đặt gói. `schema_version` vẫn là 4, vì chưa có gói nào được soạn.
 * T-08 (một phần): ôn từ và câu Kiểm tra đã có code. Khi tạo lựa chọn, code cũng tự bỏ từ trùng nghĩa với đáp án, như V-09.
+* Audio bài nghe tạo bằng Kokoro (D-11, Q-08). Thêm `audio.json`, `packs/make_audio.py` và hai giá trị của `type` cho câu Kiểm tra (mục 3, 5). Thêm trang làm thử vào quy trình duyệt (mục 6).
+* T-09: thêm V-18, nói rõ hơn V-07, và mô tả hai lệnh `packs` (mục 4).
